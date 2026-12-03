@@ -13,6 +13,7 @@ kotlinxSerialization = "1.7.3"
 kotlinxCoroutines = "1.9.0"
 coil = "2.7.0"
 playServicesAds = "23.6.0"
+playAppUpdate = "2.1.0"
 revenuecat = "11.0.0"
 junit = "4.13.2"
 androidxTestExt = "1.2.1"
@@ -47,8 +48,10 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 # Coil
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 
-# Google Mobile Ads
+# Google Mobile Ads & Play In-App Updates
 play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "playServicesAds" }
+play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }
+play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 
 # RevenueCat In-App Purchases
 revenuecat-purchases = { group = "com.revenuecat.purchases", name = "purchases", version.ref = "revenuecat" }

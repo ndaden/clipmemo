@@ -38,8 +38,8 @@ android {
         applicationId = "com.danstudios.clipmemo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.3.2"
+        versionCode = 14
+        versionName = "1.3.3"
 
         buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrl\"")
         buildConfigField("String", "BACKEND_APP_KEY", "\"$backendAppKey\"")
@@ -146,8 +146,10 @@ dependencies {
     // Coil Image Loading
     implementation(libs.coil.compose)
 
-    // Google Mobile Ads
+    // Google Mobile Ads & Play In-App Updates
     implementation(libs.play.services.ads)
+    implementation(libs.play.app.update)
+    implementation(libs.play.app.update.ktx)
 
     // RevenueCat In-App Purchases
     implementation(libs.revenuecat.purchases)

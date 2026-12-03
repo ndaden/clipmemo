@@ -7,9 +7,34 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import com.danstudios.reelnotes.BuildConfig
 import com.danstudios.reelnotes.R
 
 object UrlLauncher {
+
+    const val SAMPLE_REEL_URL = "https://www.instagram.com/reel/Cn2gskgLzBA"
+    const val PLAY_STORE_PACKAGE_ID = "com.danstudios.clipmemo"
+
+    fun buildPrivacyPolicyUrl(
+        backendBaseUrl: String = BuildConfig.BACKEND_BASE_URL,
+        language: String? = null
+    ): String {
+        val base = backendBaseUrl.trim().trimEnd('/')
+        val cleanLang = language?.trim()?.lowercase()?.takeIf { it == "fr" || it == "en" }
+        return if (cleanLang != null) {
+            "$base/privacy?lang=$cleanLang"
+        } else {
+            "$base/privacy"
+        }
+    }
+
+    fun buildPlayStoreMarketUri(packageId: String = PLAY_STORE_PACKAGE_ID): String {
+        return "market://details?id=${packageId.trim()}"
+    }
+
+    fun buildPlayStoreWebUrl(packageId: String = PLAY_STORE_PACKAGE_ID): String {
+        return "https://play.google.com/store/apps/details?id=${packageId.trim()}"
+    }
 
     /**
      * Sanitizes a URL string by trimming whitespace and ensuring it has an http:// or https:// scheme.
@@ -117,6 +142,34 @@ object UrlLauncher {
         } catch (_: Exception) {
             Toast.makeText(context, context.getString(R.string.error_cannot_open_link), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /**
+     * Opens the app listing directly in the Google Play Store app (where closed testers
+     * can leave private testing feedback), falling back to the browser if Play Store is unavailable.
+     */
+    fun openPlayStoreListing(context: Context, packageId: String = PLAY_STORE_PACKAGE_ID) {
+        val activity = findActivity(context)
+        val launchContext = activity ?: context
+        val marketUri = Uri.parse(buildPlayStoreMarketUri(packageId))
+
+        // 1. Try explicit Google Play Store app first
+        val playStoreIntent = Intent(Intent.ACTION_VIEW, marketUri).apply {
+            setPackage("com.android.vending")
+            if (activity == null) {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        }
+
+        try {
+            launchContext.startActivity(playStoreIntent)
+            return
+        } catch (_: Exception) {
+            // Fall through to generic market:// or https:// fallback
+        }
+
+        // 2. Fallback to web Play Store URL
+        openWebUrl(context, buildPlayStoreWebUrl(packageId))
     }
 
     /**

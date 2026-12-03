@@ -8,16 +8,37 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -30,8 +51,12 @@ import com.danstudios.reelnotes.ui.screens.NoteDetailScreen
 import com.danstudios.reelnotes.ui.screens.NotesListScreen
 import com.danstudios.reelnotes.ui.screens.SettingsScreen
 import com.danstudios.reelnotes.ui.theme.DarkBackground
+import com.danstudios.reelnotes.ui.theme.DarkSurfaceElevated
+import com.danstudios.reelnotes.ui.theme.NeonViolet
 import com.danstudios.reelnotes.ui.theme.ReelNotesTheme
+import com.danstudios.reelnotes.ui.theme.TextPrimary
 import com.danstudios.reelnotes.ui.viewmodel.ReelNotesViewModel
+import com.danstudios.reelnotes.update.InAppUpdateController
 import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 
@@ -41,6 +66,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: ReelNotesViewModel by viewModels {
         ReelNotesViewModel.Factory(app.repository, app.preferences, app.billingManager)
     }
+    private lateinit var inAppUpdateController: InAppUpdateController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,10 +75,12 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
 
+        inAppUpdateController = InAppUpdateController(this).also { it.initialize() }
         handleIncomingIntent(intent)
 
         setContent {
             val preferredLanguage by viewModel.preferredLanguage.collectAsState()
+            val isUpdateDownloaded by inAppUpdateController.isUpdateDownloaded.collectAsState()
             val locale = remember(preferredLanguage) {
                 if (preferredLanguage.startsWith("en", ignoreCase = true)) Locale.ENGLISH else Locale.FRENCH
             }
@@ -163,10 +191,72 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+
+                        if (isUpdateDownloaded) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .statusBarsPadding()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.TopCenter
+                            ) {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = CardDefaults.cardColors(containerColor = DarkSurfaceElevated),
+                                    border = BorderStroke(1.dp, NeonViolet.copy(alpha = 0.7f))
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.update_ready_message),
+                                            color = TextPrimary,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Button(
+                                            onClick = { inAppUpdateController.completeUpdate() },
+                                            shape = RoundedCornerShape(10.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = NeonViolet,
+                                                contentColor = Color.White
+                                            )
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.update_ready_cta),
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateController.isInitialized) {
+            inAppUpdateController.onResume()
+        }
+    }
+
+    override fun onDestroy() {
+        if (::inAppUpdateController.isInitialized) {
+            inAppUpdateController.dispose()
+        }
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

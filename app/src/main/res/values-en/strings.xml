@@ -26,6 +26,7 @@
     <string name="empty_search_subtitle">Check your spelling or try different keywords.</string>
     <string name="empty_category_title">No notes in this category</string>
     <string name="empty_notes_cta">Add a Reel</string>
+    <string name="empty_notes_try_sample">Try with a sample Reel</string>
 
     <!-- Add Reel Dialog -->
     <string name="add_reel_title">Add Reel</string>
@@ -84,6 +85,10 @@
     <string name="settings_about_title">About ClipMemo</string>
     <string name="app_version">ClipMemo v%1$s</string>
     <string name="settings_about_desc">Turns Instagram Reels into clean, structured notes.</string>
+    <string name="settings_btn_privacy_policy">Privacy Policy</string>
+    <string name="settings_feedback_title">Feedback &amp; Review</string>
+    <string name="settings_feedback_desc">Testing or using ClipMemo? Share your feedback or report an issue directly on Google Play.</string>
+    <string name="settings_btn_feedback">Send feedback on Google Play</string>
     <string name="toast_login_success">Instagram login successful</string>
     <string name="toast_logged_out">Logged out</string>
     <string name="btn_back">Back</string>
@@ -119,7 +124,12 @@
     <string name="onboarding_step_insta_title">Instagram Login (Optional)</string>
     <string name="onboarding_step_insta_desc">The app works without an account. You can optionally link your Instagram account in Settings to analyze private or age-restricted Reels.</string>
     <string name="onboarding_btn_start">Get Started</string>
+    <string name="onboarding_btn_try_sample">Try with a sample Reel</string>
     <string name="onboarding_btn_connect_insta">Connect Instagram</string>
+
+    <!-- In-App Updates -->
+    <string name="update_ready_message">A new update is ready to install.</string>
+    <string name="update_ready_cta">Install</string>
 
     <!-- Instagram Login Dialog -->
     <string name="instagram_login_title">Instagram Login</string>

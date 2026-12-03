@@ -1,12 +1,16 @@
 package com.danstudios.reelnotes.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -24,6 +28,7 @@ import com.danstudios.reelnotes.ui.theme.*
 @Composable
 fun OnboardingDialog(
     onDismiss: () -> Unit,
+    onTrySampleReel: () -> Unit,
     onConnectInstagram: () -> Unit
 ) {
     val withLocalized = rememberLocalizedDialogProviders()
@@ -63,7 +68,9 @@ fun OnboardingDialog(
         text = {
             withLocalized {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Text(
@@ -175,6 +182,25 @@ fun OnboardingDialog(
                             text = stringResource(R.string.onboarding_btn_start),
                             fontWeight = FontWeight.Bold,
                             color = Color.White
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onTrySampleReel,
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, NeonViolet.copy(alpha = 0.6f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonVioletLight),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.onboarding_btn_try_sample),
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
 

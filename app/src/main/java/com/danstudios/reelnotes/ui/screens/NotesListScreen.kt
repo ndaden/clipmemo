@@ -1,5 +1,6 @@
 package com.danstudios.reelnotes.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.*
@@ -40,6 +42,7 @@ import com.danstudios.reelnotes.ui.components.OnboardingDialog
 import com.danstudios.reelnotes.ui.components.ProcessingOverlay
 import com.danstudios.reelnotes.ui.components.rememberLocalizedDialogProviders
 import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.util.UrlLauncher
 import com.danstudios.reelnotes.ui.viewmodel.ReelNotesViewModel
 import com.danstudios.reelnotes.ui.viewmodel.UiErrorMessage
 
@@ -294,6 +297,32 @@ fun NotesListScreen(
                                         fontSize = 14.sp
                                     )
                                 }
+
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                OutlinedButton(
+                                    onClick = {
+                                        addDialogInitialUrl = UrlLauncher.SAMPLE_REEL_URL
+                                        showAddDialog = true
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.dp, NeonViolet.copy(alpha = 0.5f)),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        contentColor = NeonVioletLight
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PlayArrow,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = stringResource(R.string.empty_notes_try_sample),
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 13.sp
+                                    )
+                                }
                             }
                         }
                     }
@@ -449,6 +478,11 @@ fun NotesListScreen(
     if (showOnboarding) {
         OnboardingDialog(
             onDismiss = { viewModel.dismissOnboarding() },
+            onTrySampleReel = {
+                viewModel.dismissOnboarding()
+                addDialogInitialUrl = UrlLauncher.SAMPLE_REEL_URL
+                showAddDialog = true
+            },
             onConnectInstagram = {
                 viewModel.dismissOnboarding()
                 showInstagramLoginDialog = true

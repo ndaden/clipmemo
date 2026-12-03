@@ -26,6 +26,7 @@
     <string name="empty_search_subtitle">Vérifiez l\'orthographe ou essayez d\'autres mots-clés.</string>
     <string name="empty_category_title">Aucune note dans cette catégorie</string>
     <string name="empty_notes_cta">Ajouter un Reel</string>
+    <string name="empty_notes_try_sample">Tester avec un Reel d\'exemple</string>
 
     <!-- Add Reel Dialog -->
     <string name="add_reel_title">Ajouter un Reel</string>
@@ -84,6 +85,10 @@
     <string name="settings_about_title">À propos de ClipMemo</string>
     <string name="app_version">ClipMemo v%1$s</string>
     <string name="settings_about_desc">Transforme les Reels Instagram en fiches structurées et pratiques.</string>
+    <string name="settings_btn_privacy_policy">Politique de confidentialité</string>
+    <string name="settings_feedback_title">Retours &amp; Avis</string>
+    <string name="settings_feedback_desc">Vous testez ou utilisez ClipMemo ? Partagez vos retours ou signalez un bug directement sur Google Play.</string>
+    <string name="settings_btn_feedback">Donner un avis sur Google Play</string>
     <string name="toast_login_success">Connexion Instagram réussie</string>
     <string name="toast_logged_out">Déconnexion effectuée</string>
     <string name="btn_back">Retour</string>
@@ -119,7 +124,12 @@
     <string name="onboarding_step_insta_title">Connexion Instagram (Optionnelle)</string>
     <string name="onboarding_step_insta_desc">L\'application fonctionne sans compte. Vous pouvez toutefois connecter votre compte Instagram dans les Paramètres pour analyser les Reels privés ou avec restriction d\'âge.</string>
     <string name="onboarding_btn_start">C\'est parti !</string>
+    <string name="onboarding_btn_try_sample">Tester avec un Reel d\'exemple</string>
     <string name="onboarding_btn_connect_insta">Connecter Instagram</string>
+
+    <!-- In-App Updates -->
+    <string name="update_ready_message">Une nouvelle mise à jour est prête.</string>
+    <string name="update_ready_cta">Installer</string>
 
     <!-- Instagram Login Dialog -->
     <string name="instagram_login_title">Connexion Instagram</string>

@@ -1,58 +1,203 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Politique de Confidentialité - ClipMemo</title>
+    <title>Privacy Policy / Politique de Confidentialité — ClipMemo</title>
     <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+            --accent: #a855f7;
+            --accent-soft: rgba(168, 85, 247, 0.15);
+        }
+        * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.6;
-            color: #1e293b;
-            background-color: #f8fafc;
+            line-height: 1.65;
+            color: var(--text);
+            background-color: var(--bg);
             margin: 0;
-            padding: 24px;
+            padding: 24px 16px;
         }
         .container {
-            max-width: 800px;
+            max-width: 820px;
             margin: 0 auto;
-            background: #ffffff;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 36px 28px;
+            border-radius: 16px;
         }
-        h1 { color: #0f172a; margin-top: 0; }
-        h2 { color: #334155; margin-top: 24px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-        p, li { color: #475569; }
-        .date { color: #94a3b8; font-size: 0.9em; margin-bottom: 24px; }
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .lang-switch {
+            display: inline-flex;
+            gap: 8px;
+        }
+        .lang-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .lang-btn.active {
+            background: var(--accent-soft);
+            color: #e9d5ff;
+            border-color: var(--accent);
+        }
+        h1 { margin: 0 0 6px 0; font-size: 1.75rem; color: #ffffff; }
+        h2 { color: #e9d5ff; margin-top: 28px; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+        p, li { color: var(--muted); }
+        strong { color: #ffffff; }
+        a { color: #d8b4fe; }
+        .date { color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px; }
+        .lang-section { display: none; }
+        .lang-section.visible { display: block; }
+        @media (prefers-reduced-motion: no-preference) {
+            html { scroll-behavior: smooth; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Politique de Confidentialité — ClipMemo</h1>
-        <div class="date">Dernière mise à jour : 27 septembre 2026</div>
+        <div class="topbar">
+            <div><strong>ClipMemo</strong> — DanStudios</div>
+            <div class="lang-switch" role="tablist" aria-label="Language selector">
+                <button id="btn-en" class="lang-btn active" onclick="setLang('en')">English</button>
+                <button id="btn-fr" class="lang-btn" onclick="setLang('fr')">Français</button>
+            </div>
+        </div>
 
-        <p>L'application <strong>ClipMemo</strong> (développée par DanStudios) respecte la vie privée de ses utilisateurs. Cette politique explique comment l'application gère vos informations lorsque vous utilisez nos services.</p>
+        <!-- ENGLISH VERSION -->
+        <section id="sec-en" class="lang-section visible" lang="en">
+            <h1>Privacy Policy — ClipMemo</h1>
+            <div class="date">Last updated: December 3, 2026</div>
 
-        <h2>1. Collecte et Utilisation des Données</h2>
-        <p><strong>ClipMemo ne collecte, ne vend et ne transmet aucune donnée personnelle à des tiers à des fins publicitaires ou de traçage.</strong></p>
-        <ul>
-            <li><strong>Stockage local :</strong> Toutes vos fiches de notes, recettes, statuts cochés et favoris sont stockés exclusivement sur votre appareil Android via une base de données locale sécurisée (Room / SQLite).</li>
-            <li><strong>Liens et Contenus Instagram :</strong> Lorsque vous partagez ou collez une URL de vidéo Instagram Reel, l'application extrait publiquement les métadonnées (titre, sous-titres, audio) uniquement dans le but de générer la fiche demandée.</li>
-            <li><strong>Clé API Google Gemini :</strong> Si vous renseignez votre clé API Google Gemini dans les paramètres, celle-ci est enregistrée localement et chiffrée sur votre appareil. Les requêtes de transcription et de structuration sont transmises directement aux serveurs sécurisés de Google AI Studio sans aucun intermédiaire.</li>
-        </ul>
+            <p><strong>ClipMemo</strong> (package <code>com.danstudios.clipmemo</code>, published by <strong>DanStudios</strong>) respects your privacy. This policy explains what data is processed when you use the ClipMemo Android application and how it is protected.</p>
 
-        <h2>2. Connexion Instagram (Facultative)</h2>
-        <p>L'application propose une connexion optionnelle via la vue web Instagram uniquement pour vous permettre d'accéder aux vidéos soumises à une restriction d'âge. Vos identifiants de connexion ne sont jamais lus, interceptés ni stockés par ClipMemo ; les cookies de session sont gérés directement par le composant système sécurisé Android WebView.</p>
+            <h2>1. Local Storage &amp; No Mandatory Account</h2>
+            <ul>
+                <li><strong>On-device database:</strong> All your saved notes, recipes, checklists, favorites, and language preferences are stored locally on your Android device (Room / SQLite).</li>
+                <li><strong>No user account required:</strong> ClipMemo does not require you to create an account or provide your name, email address, or phone number to use the app.</li>
+            </ul>
 
-        <h2>3. Sécurité</h2>
-        <p>Nous appliquons les meilleures pratiques de sécurité Android : exécution en bac à sable (sandbox), permissions minimales requises, communications chiffrées via HTTPS (TLS) et aucune télémétrie invasive.</p>
+            <h2>2. AI Processing of Shared Instagram Reels</h2>
+            <p>When you share or paste an Instagram Reel link or caption into ClipMemo:</p>
+            <ul>
+                <li>The app retrieves publicly accessible metadata or media from the Reel URL you explicitly submit.</li>
+                <li>To generate structured notes (ingredients, steps, summaries), the Reel caption and/or temporary audio-video stream are transmitted over encrypted HTTPS (TLS) to ClipMemo's backend proxy (<code>clipmemo.dnabil.ovh</code>), which forwards the request to the <strong>Google Gemini API</strong>.</li>
+                <li><strong>Transient processing only:</strong> Submitted Reel captions, media streams, and generated summaries are processed transiently in memory and are <strong>not stored or archived</strong> on ClipMemo servers once the structured note is returned to your device.</li>
+            </ul>
 
-        <h2>4. Vos Droits</h2>
-        <p>Puisque toutes les données sont conservées localement sur votre téléphone, vous pouvez à tout moment exporter, modifier ou supprimer définitivement vos notes et vos paramètres directement depuis l'application ou en effaçant les données de l'application via les paramètres Android.</p>
+            <h2>3. Optional Instagram WebView Login</h2>
+            <p>ClipMemo offers an optional login via the built-in Android system WebView solely so you can access age-restricted or login-gated Instagram Reels on your own device. Your Instagram credentials are entered directly on <code>instagram.com</code> and are never read, intercepted, logged, or transmitted to DanStudios servers. Session cookies remain strictly local on your device and can be cleared at any time using the <strong>Log out</strong> button in Settings.</p>
 
-        <h2>5. Contact</h2>
-        <p>Pour toute question concernant cette politique de confidentialité, vous pouvez nous contacter par e-mail à : <strong>contact.danstudios@gmail.com</strong>.</p>
+            <h2>4. Advertising (Google AdMob)</h2>
+            <p>In the free version of ClipMemo, we use the <strong>Google Mobile Ads SDK (AdMob)</strong> to display banners and occasional interstitial ads. When ads are enabled, Google AdMob may collect and process:</p>
+            <ul>
+                <li><strong>Device or other IDs</strong> (such as the Android Advertising ID),</li>
+                <li><strong>Approximate location</strong> (inferred from IP address),</li>
+                <li><strong>App interactions &amp; ad performance data</strong>, and</li>
+                <li><strong>Crash logs and diagnostics</strong> for fraud prevention, frequency capping, and ad delivery.</li>
+            </ul>
+            <p>You can reset or delete your Advertising ID at any time in your Android system settings (<em>Settings &gt; Privacy &gt; Ads</em>), or permanently disable all ads by purchasing <strong>ClipMemo Pro</strong>. Learn more in <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.</p>
+
+            <h2>5. In-App Purchases (Google Play Billing &amp; RevenueCat)</h2>
+            <p>ClipMemo offers an optional one-time lifetime upgrade (<strong>ClipMemo Pro</strong>) to remove ads. All payment transactions are processed directly by <strong>Google Play Billing</strong>; DanStudios never receives or stores your credit card or billing details. We use <strong>RevenueCat</strong> (<a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">RevenueCat Privacy Policy</a>) with an anonymous app user identifier and Google Play purchase tokens solely to validate and restore your Pro entitlement across devices.</p>
+
+            <h2>6. Security, Data Retention &amp; Deletion</h2>
+            <ul>
+                <li>All network transmissions between the app, our API proxy, Google services, and RevenueCat are encrypted in transit via HTTPS/TLS.</li>
+                <li>You can delete individual notes inside the app, disconnect your local Instagram session in Settings, or erase all local app data at any time via Android system settings or by uninstalling ClipMemo.</li>
+                <li>We never sell your personal data to third parties.</li>
+            </ul>
+
+            <h2>7. Contact Us</h2>
+            <p>If you have any questions or privacy requests regarding ClipMemo, please contact DanStudios at: <strong><a href="mailto:contact.danstudios@gmail.com">contact.danstudios@gmail.com</a></strong>.</p>
+        </section>
+
+        <!-- FRENCH VERSION -->
+        <section id="sec-fr" class="lang-section" lang="fr">
+            <h1>Politique de Confidentialité — ClipMemo</h1>
+            <div class="date">Dernière mise à jour : 3 décembre 2026</div>
+
+            <p>L'application <strong>ClipMemo</strong> (package <code>com.danstudios.clipmemo</code>, éditée par <strong>DanStudios</strong>) respecte la vie privée de ses utilisateurs. Cette politique détaille les données traitées lors de l'utilisation de l'application Android ClipMemo et les garanties mises en place.</p>
+
+            <h2>1. Stockage Local &amp; Absence de Compte Obligatoire</h2>
+            <ul>
+                <li><strong>Base de données locale :</strong> Toutes vos fiches de notes, recettes, cases cochées, favoris et préférences de langue sont enregistrés exclusivement sur votre appareil Android (Room / SQLite).</li>
+                <li><strong>Aucune inscription requise :</strong> ClipMemo ne demande ni création de compte, ni nom, ni adresse e-mail pour fonctionner.</li>
+            </ul>
+
+            <h2>2. Traitement IA des Reels Partagés</h2>
+            <p>Lorsque vous partagez ou collez volontairement un lien ou une légende de Reel Instagram dans ClipMemo :</p>
+            <ul>
+                <li>L'application récupère les métadonnées ou le flux média du Reel soumis afin d'en extraire le contenu utile.</li>
+                <li>Pour générer la fiche structurée (ingrédients, étapes, résumé), la légende et/ou le flux audio-vidéo temporaire sont transmis de manière chiffrée via HTTPS (TLS) à notre serveur relais sécurisé (<code>clipmemo.dnabil.ovh</code>), qui interroge l'API <strong>Google Gemini</strong>.</li>
+                <li><strong>Traitement éphémère uniquement :</strong> Les médias et textes soumis sont traités uniquement en mémoire vive le temps de la génération et ne sont <strong>jamais stockés ni archivés</strong> sur nos serveurs une fois la fiche renvoyée à votre téléphone.</li>
+            </ul>
+
+            <h2>3. Connexion Instagram Optionnelle (WebView)</h2>
+            <p>ClipMemo propose une connexion facultative via le composant système Android WebView uniquement pour vous permettre d'analyser sur votre appareil des Reels soumis à une restriction d'âge ou d'accès. Vos identifiants sont saisis directement sur <code>instagram.com</code> et ne sont jamais lus, interceptés ni transmis aux serveurs de DanStudios. Les cookies de session restent stockés localement sur votre appareil et peuvent être effacés à tout moment via le bouton <strong>Se déconnecter</strong> dans les Paramètres.</p>
+
+            <h2>4. Publicité (Google AdMob)</h2>
+            <p>Dans sa version gratuite, ClipMemo intègre le SDK <strong>Google Mobile Ads (AdMob)</strong> pour afficher des bannières et des publicités interstitielles ponctuelles. Lorsque les publicités sont actives, Google AdMob peut collecter et traiter :</p>
+            <ul>
+                <li><strong>Identifiants de l'appareil</strong> (tels que l'identifiant publicitaire Android / AAID),</li>
+                <li><strong>Localisation approximative</strong> (déduite de l'adresse IP),</li>
+                <li><strong>Interactions avec l'application et les annonces</strong>, ainsi que</li>
+                <li><strong>Journaux de plantage et diagnostics techniques</strong> à des fins de diffusion publicitaire, limitation de fréquence et lutte contre la fraude.</li>
+            </ul>
+            <p>Vous pouvez réinitialiser ou supprimer votre identifiant publicitaire à tout moment dans les réglages Android (<em>Paramètres &gt; Confidentialité &gt; Annonces</em>), ou désactiver définitivement toute publicité via l'option <strong>ClipMemo Pro</strong>. Pour plus d'informations, consultez les <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Règles de confidentialité de Google</a>.</p>
+
+            <h2>5. Achats Intégrés (Google Play Billing &amp; RevenueCat)</h2>
+            <p>ClipMemo propose un achat unique optionnel (<strong>ClipMemo Pro</strong>) supprimant les publicités à vie. Les paiements sont traités exclusivement par <strong>Google Play Billing</strong> ; DanStudios n'a jamais accès à vos coordonnées bancaires. Nous utilisons <strong>RevenueCat</strong> (<a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">Politique de confidentialité RevenueCat</a>) avec un identifiant applicatif anonyme et les jetons d'achat Google Play uniquement pour vérifier et restaurer votre statut Pro sur vos appareils.</p>
+
+            <h2>6. Sécurité, Conservation &amp; Suppression des Données</h2>
+            <ul>
+                <li>Toutes les communications réseau entre l'application, notre relais API, les services Google et RevenueCat sont chiffrées en transit via HTTPS/TLS.</li>
+                <li>Vous pouvez supprimer vos fiches individuellement dans l'application, déconnecter votre session Instagram locale dans les Paramètres, ou effacer toutes les données locales en désinstallant ClipMemo.</li>
+                <li>Nous ne revendons aucune donnée personnelle à des tiers.</li>
+            </ul>
+
+            <h2>7. Contact</h2>
+            <p>Pour toute question relative à la confidentialité ou à vos droits, vous pouvez contacter DanStudios à l'adresse : <strong><a href="mailto:contact.danstudios@gmail.com">contact.danstudios@gmail.com</a></strong>.</p>
+        </section>
     </div>
+
+    <script>
+        function setLang(lang) {
+            var isFr = (lang === 'fr');
+            document.getElementById('sec-en').className = isFr ? 'lang-section' : 'lang-section visible';
+            document.getElementById('sec-fr').className = isFr ? 'lang-section visible' : 'lang-section';
+            document.getElementById('btn-en').className = isFr ? 'lang-btn' : 'lang-btn active';
+            document.getElementById('btn-fr').className = isFr ? 'lang-btn active' : 'lang-btn';
+            document.documentElement.lang = isFr ? 'fr' : 'en';
+        }
+        (function initLang() {
+            var params = new URLSearchParams(window.location.search);
+            var q = (params.get('lang') || '').toLowerCase();
+            if (q === 'fr' || q === 'en') {
+                setLang(q);
+            } else if ((navigator.language || '').toLowerCase().indexOf('fr') === 0) {
+                setLang('fr');
+            }
+        })();
+    </script>
 </body>
 </html>

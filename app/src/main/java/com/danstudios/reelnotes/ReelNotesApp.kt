@@ -35,7 +35,7 @@ class ReelNotesApp : Application() {
         billingManager = RevenueCatBillingManager(preferences)
         billingManager.initialize(this)
 
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT) {
+        if (BuildConfig.DEBUG) {
             android.webkit.WebView.setWebContentsDebuggingEnabled(true)
         }
 

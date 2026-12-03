@@ -33,9 +33,9 @@ FONCTIONNALITÉS CLÉS :
 • Lien direct Instagram : Ouvrez la vidéo d'origine en un tap à tout moment.
 
 CONFIDENTIALITÉ ET CONTRÔLE TOTAL :
-• Vos notes sont stockées localement sur votre téléphone.
-• Aucune publicité intrusive, aucun traçage commercial.
-• Vos données vous appartiennent à 100%.
+• Vos notes et favoris sont stockés localement sur votre téléphone, sans création de compte obligatoire.
+• Version gratuite avec publicités discrètes, et option d'achat unique à vie (ClipMemo Pro) pour supprimer définitivement toutes les publicités.
+• Aucune revente de vos données personnelles.
 
 Téléchargez ClipMemo dès maintenant et créez votre propre carnet de notes interactif à partir de vos vidéos préférées !
 ```
@@ -74,10 +74,10 @@ KEY FEATURES:
 • Full Localization: Seamlessly switch between English and French at any time.
 • Direct Reel Link: Jump back to the original Instagram post whenever you want.
 
-PRIVACY-FIRST:
-• Your notes and recipes remain stored locally on your device.
-• No ad trackers, no data reselling.
-• Full control over your personal knowledge base.
+PRIVACY & TRANSPARENCY:
+• Your notes and recipes remain stored locally on your device, with no mandatory account sign-up.
+• Free experience supported by non-intrusive ads, plus an optional one-time lifetime upgrade (ClipMemo Pro) to remove all ads.
+• We never sell your personal data.
 
 Download ClipMemo today and build your personal collection of actionable notes from short-form videos!
 ```
