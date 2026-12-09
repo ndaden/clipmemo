@@ -9,6 +9,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,18 +19,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.danstudios.reelnotes.R
 import com.danstudios.reelnotes.domain.model.StepItem
+import com.danstudios.reelnotes.domain.util.StepTimerDetector
 import com.danstudios.reelnotes.ui.theme.*
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StepList(
     title: String,
     steps: List<StepItem>,
     onToggleStep: (Int, Boolean) -> Unit,
+    onStartTimer: ((totalSeconds: Int, stepLabel: String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -45,6 +52,9 @@ fun StepList(
 
         steps.forEachIndexed { index, step ->
             val isLast = index == steps.size - 1
+            val detectedTimers = remember(step.instruction) {
+                StepTimerDetector.detectTimers(step.instruction)
+            }
 
             Row(
                 modifier = Modifier
@@ -104,17 +114,56 @@ fun StepList(
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                // Step Instruction Text
-                Text(
-                    text = step.instruction,
-                    fontSize = 14.sp,
-                    color = if (step.isDone) TextTertiary else TextPrimary,
-                    textDecoration = if (step.isDone) TextDecoration.LineThrough else TextDecoration.None,
-                    lineHeight = 20.sp,
+                // Step Instruction Text + Optional Inline Detected Timer Chips
+                Column(
                     modifier = Modifier
                         .weight(1f)
                         .padding(top = 3.dp, bottom = if (isLast) 0.dp else 20.dp)
-                )
+                ) {
+                    Text(
+                        text = step.instruction,
+                        fontSize = 14.sp,
+                        color = if (step.isDone) TextTertiary else TextPrimary,
+                        textDecoration = if (step.isDone) TextDecoration.LineThrough else TextDecoration.None,
+                        lineHeight = 20.sp
+                    )
+
+                    if (onStartTimer != null && detectedTimers.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            detectedTimers.forEach { timer ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(NeonViolet.copy(alpha = 0.14f))
+                                        .border(1.dp, NeonViolet.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
+                                        .clickable {
+                                            onStartTimer(timer.totalSeconds, "#${step.stepNumber}")
+                                        }
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Timer,
+                                        contentDescription = null,
+                                        tint = NeonVioletLight,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(
+                                        text = stringResource(R.string.timer_start_format, timer.displayLabel),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = NeonVioletLight
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

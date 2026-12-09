@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.danstudios.reelnotes.ads.AdPlacementPolicy
 import com.danstudios.reelnotes.billing.BillingManager
 import com.danstudios.reelnotes.billing.ProOfferState
+import com.danstudios.reelnotes.data.local.NoteCollectionCrossRef
 import com.danstudios.reelnotes.data.local.PreferencesManager
 import com.danstudios.reelnotes.data.network.InstagramSessionManager
 import com.danstudios.reelnotes.data.repository.ReelNoteRepository
@@ -17,8 +18,13 @@ import com.danstudios.reelnotes.domain.extractor.InstagramRestrictedException
 import com.danstudios.reelnotes.domain.extractor.ProcessingStage
 import com.danstudios.reelnotes.domain.extractor.ReelExtractionException
 import com.danstudios.reelnotes.domain.extractor.ReelExtractionPipeline
+import com.danstudios.reelnotes.domain.model.IngredientItem
 import com.danstudios.reelnotes.domain.model.NoteCategory
+import com.danstudios.reelnotes.domain.model.NoteCollection
 import com.danstudios.reelnotes.domain.model.ReelNote
+import com.danstudios.reelnotes.domain.model.ShoppingItem
+import com.danstudios.reelnotes.domain.model.StepItem
+import com.danstudios.reelnotes.domain.util.UrlParser
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -44,6 +50,9 @@ class ReelNotesViewModel(
     private val _selectedCategory = MutableStateFlow<NoteCategory?>(null)
     val selectedCategory: StateFlow<NoteCategory?> = _selectedCategory.asStateFlow()
 
+    private val _selectedCollectionId = MutableStateFlow<Long?>(null)
+    val selectedCollectionId: StateFlow<Long?> = _selectedCollectionId.asStateFlow()
+
     private val _onlyFavorites = MutableStateFlow(false)
     val onlyFavorites: StateFlow<Boolean> = _onlyFavorites.asStateFlow()
 
@@ -65,24 +74,21 @@ class ReelNotesViewModel(
     private val _newlyCreatedNoteId = MutableSharedFlow<Long>()
     val newlyCreatedNoteId: SharedFlow<Long> = _newlyCreatedNoteId.asSharedFlow()
 
+    private val _duplicateNoteOpenedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val duplicateNoteOpenedEvent: SharedFlow<Unit> = _duplicateNoteOpenedEvent.asSharedFlow()
+
     private val _navigateToNotesList = MutableSharedFlow<Unit>(replay = 1, extraBufferCapacity = 1)
     val navigateToNotesList: SharedFlow<Unit> = _navigateToNotesList.asSharedFlow()
 
     private val _showOnboarding = MutableStateFlow(!preferences.hasSeenOnboarding)
     val showOnboarding: StateFlow<Boolean> = _showOnboarding.asStateFlow()
 
-    /**
-     * Indique qu'une nouvelle note vient d'etre creee et que l'interstitiel doit
-     * etre evalue au moment ou l'utilisateur quitte l'ecran de detail (Approche 2).
-     */
     private var hasPendingPostCreationAdCheck: Boolean = false
+    private var lastDeletedNote: ReelNote? = null
 
-    /**
-     * Texte partage d'un Reel dont l'extraction a echoue faute d'acces.
-     *
-     * Non nul tant que l'utilisateur n'a pas choisi une issue : se connecter a
-     * Instagram pour relancer l'extraction, ou coller lui-meme la legende.
-     */
+    private val _recentlyDeletedNoteEvent = MutableSharedFlow<ReelNote>(extraBufferCapacity = 1)
+    val recentlyDeletedNoteEvent: SharedFlow<ReelNote> = _recentlyDeletedNoteEvent.asSharedFlow()
+
     private val _restrictedReelInput = MutableStateFlow<String?>(null)
     val restrictedReelInput: StateFlow<String?> = _restrictedReelInput.asStateFlow()
 
@@ -90,33 +96,60 @@ class ReelNotesViewModel(
     val allNotes: StateFlow<List<ReelNote>> = repository.getAllNotes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // Notes filtered by search, category, and favorites
+    // Shopping list items
+    val shoppingItems: StateFlow<List<ShoppingItem>> = repository.getAllShoppingItems()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Collections & cross-refs
+    val collections: StateFlow<List<NoteCollection>> = repository.getAllCollections()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val noteCollectionCrossRefs: StateFlow<List<NoteCollectionCrossRef>> = repository.getAllNoteCollectionCrossRefs()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Notes filtered by search, category, favorites, and collection
     val filteredNotes: StateFlow<List<ReelNote>> = combine(
         allNotes,
         _searchQuery,
         _selectedCategory,
-        _onlyFavorites
-    ) { allNotes, query, category, favOnly ->
+        _onlyFavorites,
+        combine(_selectedCollectionId, noteCollectionCrossRefs) { colId, refs -> colId to refs }
+    ) { allNotes, query, category, favOnly, (collectionId, crossRefs) ->
+        val allowedNoteIdsForCollection: Set<Long>? = collectionId?.let { targetColId ->
+            crossRefs.filter { it.collectionId == targetColId }.map { it.noteId }.toSet()
+        }
+
         allNotes.filter { note ->
             val matchesCategory = (category == null || note.category == category)
             val matchesFav = (!favOnly || note.isFavorite)
+            val matchesCollection = (allowedNoteIdsForCollection == null || note.id in allowedNoteIdsForCollection)
             val matchesQuery = if (query.isBlank()) {
                 true
             } else {
-                note.title.contains(query, ignoreCase = true) ||
-                    note.summary.contains(query, ignoreCase = true) ||
-                    note.author?.contains(query, ignoreCase = true) == true ||
-                    note.tags.any { it.contains(query, ignoreCase = true) } ||
-                    note.rawCaption.contains(query, ignoreCase = true) ||
-                    note.structuredData.ingredients.any { it.name.contains(query, ignoreCase = true) } ||
-                    note.structuredData.steps.any { it.instruction.contains(query, ignoreCase = true) }
+                val cleanQ = query.removePrefix("#")
+                note.title.contains(cleanQ, ignoreCase = true) ||
+                    note.summary.contains(cleanQ, ignoreCase = true) ||
+                    note.author?.contains(cleanQ, ignoreCase = true) == true ||
+                    note.tags.any { it.contains(cleanQ, ignoreCase = true) } ||
+                    note.rawCaption.contains(cleanQ, ignoreCase = true) ||
+                    note.structuredData.personalNotes.contains(cleanQ, ignoreCase = true) ||
+                    note.structuredData.ingredients.any { it.name.contains(cleanQ, ignoreCase = true) } ||
+                    note.structuredData.steps.any { it.instruction.contains(cleanQ, ignoreCase = true) } ||
+                    note.structuredData.places.any {
+                        it.name.contains(cleanQ, ignoreCase = true) ||
+                            (it.cityOrArea?.contains(cleanQ, ignoreCase = true) == true)
+                    }
             }
-            matchesCategory && matchesFav && matchesQuery
+            matchesCategory && matchesFav && matchesCollection && matchesQuery
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun getNoteById(id: Long): Flow<ReelNote?> {
         return repository.getNoteById(id)
+    }
+
+    fun getCollectionIdsForNote(noteId: Long): Flow<List<Long>> {
+        return repository.getCollectionIdsForNote(noteId)
     }
 
     fun setSearchQuery(query: String) {
@@ -125,6 +158,10 @@ class ReelNotesViewModel(
 
     fun setCategory(category: NoteCategory?) {
         _selectedCategory.value = category
+    }
+
+    fun setSelectedCollection(collectionId: Long?) {
+        _selectedCollectionId.value = collectionId
     }
 
     fun toggleOnlyFavorites() {
@@ -145,21 +182,12 @@ class ReelNotesViewModel(
         _showOnboarding.value = false
     }
 
-    /**
-     * Enregistre la creation d'une note et arme la verification d'interstitiel
-     * pour le retour depuis l'ecran de detail.
-     */
     fun recordNoteCreated() {
         preferences.totalNotesCreatedCount += 1
         preferences.notesCreatedSinceLastAd += 1
         hasPendingPostCreationAdCheck = true
     }
 
-    /**
-     * Consomme la verification d'interstitiel au retour de la fiche detail.
-     * Retourne true uniquement si l'utilisateur vient de creer une note ET que
-     * la politique d'affichage (grace, frequence 1/3, cooldown 5 min) est satisfaite.
-     */
     fun consumeInterstitialOnDetailExit(
         nowMs: Long = System.currentTimeMillis(),
         isAdAvailable: Boolean = true
@@ -187,7 +215,6 @@ class ReelNotesViewModel(
         _restrictedReelInput.value = null
     }
 
-    /** Relance l'extraction du Reel bloque, typiquement apres une connexion Instagram reussie. */
     fun retryRestrictedReel(context: Context? = null) {
         val pending = _restrictedReelInput.value ?: return
         _restrictedReelInput.value = null
@@ -212,7 +239,75 @@ class ReelNotesViewModel(
 
     fun deleteNote(noteId: Long) {
         viewModelScope.launch {
+            val existing = allNotes.value.firstOrNull { it.id == noteId }
+            lastDeletedNote = existing
             repository.deleteNote(noteId)
+            if (existing != null) {
+                _recentlyDeletedNoteEvent.tryEmit(existing)
+            }
+        }
+    }
+
+    fun undoDeleteLastNote() {
+        val toRestore = lastDeletedNote ?: return
+        lastDeletedNote = null
+        viewModelScope.launch {
+            repository.saveNote(toRestore)
+        }
+    }
+
+    fun saveEditedNote(
+        originalNote: ReelNote,
+        newTitle: String,
+        newCategory: NoteCategory,
+        newServings: String?,
+        newPrepTime: String?,
+        newCookTime: String?,
+        newIngredients: List<IngredientItem>,
+        newSteps: List<StepItem>,
+        newPersonalNotes: String
+    ) {
+        viewModelScope.launch {
+            val cleanTitle = newTitle.trim().ifEmpty { originalNote.title }
+            val cleanIngredients = newIngredients
+                .filter { it.name.isNotBlank() }
+                .map {
+                    it.copy(
+                        name = it.name.trim(),
+                        amount = it.amount?.trim()?.ifEmpty { null },
+                        unit = it.unit?.trim()?.ifEmpty { null }
+                    )
+                }
+            val cleanSteps = newSteps
+                .filter { it.instruction.isNotBlank() }
+                .mapIndexed { idx, step ->
+                    step.copy(stepNumber = idx + 1, instruction = step.instruction.trim())
+                }
+
+            val updatedStructured = originalNote.structuredData.copy(
+                servings = newServings?.trim()?.ifEmpty { null },
+                prepTime = newPrepTime?.trim()?.ifEmpty { null },
+                cookTime = newCookTime?.trim()?.ifEmpty { null },
+                ingredients = cleanIngredients,
+                steps = cleanSteps,
+                personalNotes = newPersonalNotes.trim()
+            )
+            val updatedMarkdown = ReelExtractionPipeline.buildMarkdown(
+                title = cleanTitle,
+                author = originalNote.author,
+                reelUrl = originalNote.reelUrl,
+                category = newCategory,
+                structuredData = updatedStructured,
+                tags = originalNote.tags
+            )
+            repository.updateNote(
+                originalNote.copy(
+                    title = cleanTitle,
+                    category = newCategory,
+                    structuredData = updatedStructured,
+                    markdownContent = updatedMarkdown
+                )
+            )
         }
     }
 
@@ -239,10 +334,81 @@ class ReelNotesViewModel(
         }
     }
 
+    // --- Shopping List Actions ---
+
+    fun addIngredientsToShoppingList(
+        ingredients: List<IngredientItem>,
+        sourceNoteId: Long?,
+        sourceNoteTitle: String?,
+        onAdded: ((Int) -> Unit)? = null
+    ) {
+        viewModelScope.launch {
+            val isFrench = _preferredLanguage.value.startsWith("fr", ignoreCase = true)
+            val count = repository.addIngredientsToShoppingList(
+                ingredients = ingredients,
+                sourceNoteId = sourceNoteId,
+                sourceNoteTitle = sourceNoteTitle,
+                useComma = isFrench
+            )
+            onAdded?.invoke(count)
+        }
+    }
+
+    fun addManualShoppingItem(name: String) {
+        viewModelScope.launch {
+            repository.addManualShoppingItem(name)
+        }
+    }
+
+    fun toggleShoppingItemChecked(id: Long, isChecked: Boolean) {
+        viewModelScope.launch {
+            repository.toggleShoppingItemChecked(id, isChecked)
+        }
+    }
+
+    fun deleteShoppingItem(id: Long) {
+        viewModelScope.launch {
+            repository.deleteShoppingItem(id)
+        }
+    }
+
+    fun clearCheckedShoppingItems() {
+        viewModelScope.launch {
+            repository.clearCheckedShoppingItems()
+        }
+    }
+
+    // --- Collections Actions ---
+
+    fun createCollection(name: String, emoji: String = "📁", assignNoteId: Long? = null) {
+        viewModelScope.launch {
+            val id = repository.createCollection(name, emoji)
+            if (id > 0L && assignNoteId != null) {
+                repository.setNoteInCollection(assignNoteId, id, true)
+            }
+        }
+    }
+
+    fun deleteCollection(collectionId: Long) {
+        viewModelScope.launch {
+            if (_selectedCollectionId.value == collectionId) {
+                _selectedCollectionId.value = null
+            }
+            repository.deleteCollection(collectionId)
+        }
+    }
+
+    fun setNoteInCollection(noteId: Long, collectionId: Long, inCollection: Boolean) {
+        viewModelScope.launch {
+            repository.setNoteInCollection(noteId, collectionId, inCollection)
+        }
+    }
+
     fun processSharedUrl(
         sharedText: String,
         manualCaption: String? = null,
         context: Context? = null,
+        forceReanalyzeNoteId: Long? = null,
         onFinished: ((Long) -> Unit)? = null
     ) {
         if (sharedText.isBlank()) return
@@ -250,6 +416,20 @@ class ReelNotesViewModel(
         _navigateToNotesList.tryEmit(Unit)
 
         viewModelScope.launch {
+            // Deduplication check: if this Reel shortcode is already saved and we aren't forcing re-analysis, open it directly!
+            if (forceReanalyzeNoteId == null && manualCaption.isNullOrBlank()) {
+                val parsedInfo = UrlParser.extractReelInfo(sharedText)
+                if (parsedInfo != null) {
+                    val existing = repository.getNoteByShortcode(parsedInfo.shortcode)
+                    if (existing != null) {
+                        _duplicateNoteOpenedEvent.tryEmit(Unit)
+                        _newlyCreatedNoteId.emit(existing.id)
+                        onFinished?.invoke(existing.id)
+                        return@launch
+                    }
+                }
+            }
+
             _isProcessing.value = true
             _processingStage.value = ProcessingStage.FETCHING
             try {
@@ -264,8 +444,23 @@ class ReelNotesViewModel(
                 )
 
                 _processingStage.value = ProcessingStage.SAVING
-                val savedId = repository.saveNote(note)
-                recordNoteCreated()
+                val savedId = if (forceReanalyzeNoteId != null) {
+                    val existing = allNotes.value.firstOrNull { it.id == forceReanalyzeNoteId }
+                    val updatedNote = note.copy(
+                        id = forceReanalyzeNoteId,
+                        isFavorite = existing?.isFavorite ?: false,
+                        createdAt = existing?.createdAt ?: note.createdAt,
+                        structuredData = note.structuredData.copy(
+                            personalNotes = existing?.structuredData?.personalNotes.orEmpty()
+                        )
+                    )
+                    repository.updateNote(updatedNote)
+                    forceReanalyzeNoteId
+                } else {
+                    val id = repository.saveNote(note)
+                    recordNoteCreated()
+                    id
+                }
                 _newlyCreatedNoteId.emit(savedId)
                 onFinished?.invoke(savedId)
             } catch (e: InstagramRestrictedException) {

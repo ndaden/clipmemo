@@ -1,8 +1,11 @@
 package com.danstudios.reelnotes.ui.screens
 
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,12 +35,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.danstudios.reelnotes.R
 import com.danstudios.reelnotes.ads.AdaptiveBannerAd
 import com.danstudios.reelnotes.domain.model.NoteCategory
+import com.danstudios.reelnotes.domain.util.PortionScaler
+import com.danstudios.reelnotes.ui.components.ActiveTimerBar
+import com.danstudios.reelnotes.ui.components.AssignCollectionsDialog
+import com.danstudios.reelnotes.ui.components.EditNoteDialog
+import com.danstudios.reelnotes.ui.components.HandsFreeModeDialog
+import com.danstudios.reelnotes.ui.components.PlacesCardList
 import com.danstudios.reelnotes.ui.components.RecipeChecklist
 import com.danstudios.reelnotes.ui.components.StepList
 import com.danstudios.reelnotes.ui.components.rememberLocalizedDialogProviders
@@ -45,29 +55,63 @@ import com.danstudios.reelnotes.ui.theme.*
 import com.danstudios.reelnotes.ui.util.NoteTextFormatter
 import com.danstudios.reelnotes.ui.util.UrlLauncher
 import com.danstudios.reelnotes.ui.viewmodel.ReelNotesViewModel
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NoteDetailScreen(
     noteId: Long,
     viewModel: ReelNotesViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onTagClick: ((String) -> Unit)? = null,
+    onOpenShoppingList: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     val note by viewModel.getNoteById(noteId).collectAsState(initial = null)
     val isPro by viewModel.isPro.collectAsState()
+    val collections by viewModel.collections.collectAsState()
+    val assignedColIdsList by viewModel.getCollectionIdsForNote(noteId).collectAsState(initial = emptyList())
+    val assignedColIds = remember(assignedColIdsList) { assignedColIdsList.toSet() }
+
     val isFrench = LocalConfiguration.current.locales[0].language.startsWith("fr", ignoreCase = true)
     val withLocalized = rememberLocalizedDialogProviders()
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showRawCaption by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var showHandsFreeMode by remember { mutableStateOf(false) }
+    var showAssignCollections by remember { mutableStateOf(false) }
+
+    // Active Step Timer state
+    var activeTimerRemainingSec by remember { mutableStateOf<Int?>(null) }
+    var isTimerRunning by remember { mutableStateOf(false) }
+
+    LaunchedEffect(activeTimerRemainingSec, isTimerRunning) {
+        val rem = activeTimerRemainingSec
+        if (rem != null && isTimerRunning && rem > 0) {
+            delay(1000L)
+            val next = (activeTimerRemainingSec ?: 0) - 1
+            activeTimerRemainingSec = next
+            if (next <= 0) {
+                isTimerRunning = false
+                try {
+                    val tg = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
+                    tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 600)
+                } catch (_: Exception) {
+                    // Ignore audio hardware limitations on headless CI
+                }
+            }
+        }
+    }
 
     BackHandler {
-        if (showDeleteConfirm) {
-            showDeleteConfirm = false
-        } else {
-            onBack()
+        when {
+            showHandsFreeMode -> showHandsFreeMode = false
+            showEditDialog -> showEditDialog = false
+            showAssignCollections -> showAssignCollections = false
+            showDeleteConfirm -> showDeleteConfirm = false
+            else -> onBack()
         }
     }
 
@@ -84,7 +128,30 @@ fun NoteDetailScreen(
     }
 
     val currentNote = note!!
+    val data = currentNote.structuredData
     val hasThumbnail = !currentNote.thumbnailUrl.isNullOrBlank()
+    val scrollState = rememberScrollState()
+
+    // Dynamic portion scaling state
+    val baseServings = remember(data.servings) {
+        PortionScaler.parseBaseServings(data.servings)
+    }
+    var currentServings by remember(currentNote.id, baseServings) {
+        mutableIntStateOf(baseServings)
+    }
+    val displayedIngredients = remember(data.ingredients, baseServings, currentServings, isFrench) {
+        PortionScaler.scaleIngredients(
+            ingredients = data.ingredients,
+            baseServings = baseServings,
+            targetServings = currentServings,
+            useComma = isFrench
+        )
+    }
+
+    // Dynamic scroll-reactive header opacity (fixes overlapping text over floating buttons)
+    val scrollCollapseFraction = remember(scrollState.value, hasThumbnail) {
+        if (!hasThumbnail) 1f else (scrollState.value / 320f).coerceIn(0f, 1f)
+    }
 
     Box(
         modifier = Modifier
@@ -95,7 +162,7 @@ fun NoteDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
         ) {
             // Hero Thumbnail Section
             if (hasThumbnail) {
@@ -111,7 +178,6 @@ fun NoteDetailScreen(
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    // Vertical gradient fade from transparent to DarkBackground
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -128,7 +194,7 @@ fun NoteDetailScreen(
                 }
             } else {
                 Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                Spacer(modifier = Modifier.height(64.dp))
+                Spacer(modifier = Modifier.height(68.dp))
             }
 
             // Body Content
@@ -137,26 +203,62 @@ fun NoteDetailScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
             ) {
-                // Category & Author Pills
+                // Category, Assigned Collections & Author Pills
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Category Badge
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(DarkSurfaceElevated)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = stringResource(currentNote.category.labelRes),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextPrimary
-                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(DarkSurfaceElevated)
+                                .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = stringResource(currentNote.category.labelRes),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextPrimary
+                            )
+                        }
+
+                        // Collection pill shortcut
+                        val assignedCollections = collections.filter { it.id in assignedColIds }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (assignedCollections.isNotEmpty()) NeonViolet.copy(alpha = 0.16f)
+                                    else DarkSurface
+                                )
+                                .border(
+                                    1.dp,
+                                    if (assignedCollections.isNotEmpty()) NeonViolet.copy(alpha = 0.5f) else DarkBorder,
+                                    RoundedCornerShape(8.dp)
+                                )
+                                .clickable { showAssignCollections = true }
+                                .padding(horizontal = 9.dp, vertical = 5.dp)
+                        ) {
+                            val label = if (assignedCollections.isNotEmpty()) {
+                                assignedCollections.joinToString(", ") { "${it.emoji} ${it.name}" }
+                            } else {
+                                "📁 +"
+                            }
+                            Text(
+                                text = label,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (assignedCollections.isNotEmpty()) NeonVioletLight else TextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
 
                     // Author Pill
@@ -172,7 +274,7 @@ fun NoteDetailScreen(
                                 .padding(horizontal = 10.dp, vertical = 5.dp)
                         ) {
                             Text(
-                                text = "${currentNote.author} • ${stringResource(R.string.see_on_instagram)}",
+                                text = currentNote.author,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = NeonVioletLight
@@ -192,54 +294,148 @@ fun NoteDetailScreen(
                     lineHeight = 30.sp
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                // Direct Instagram CTA Button in DarkSurfaceElevated with play icon
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .border(1.dp, DarkBorderHover, RoundedCornerShape(14.dp))
-                        .clickable {
-                            UrlLauncher.openInstagramReel(context, currentNote.reelUrl)
-                        },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = DarkSurfaceElevated)
+                // Primary Action Row: Open on Instagram + Hands-Free Execution Mode (if steps exist)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
+                    Card(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(1.dp, DarkBorderHover, RoundedCornerShape(14.dp))
+                            .clickable {
+                                UrlLauncher.openInstagramReel(context, currentNote.reelUrl)
+                            },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = DarkSurfaceElevated)
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
+                        Row(
                             modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(NeonViolet.copy(alpha = 0.2f))
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PlayCircle,
                                 contentDescription = null,
                                 tint = NeonVioletLight,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(19.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.open_on_instagram),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.open_on_instagram),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
+                    }
+
+                    if (data.steps.isNotEmpty()) {
+                        val handsFreeLabel = when (currentNote.category) {
+                            NoteCategory.RECIPE -> stringResource(R.string.btn_hands_free_recipe)
+                            NoteCategory.WORKOUT -> stringResource(R.string.btn_hands_free_workout)
+                            else -> stringResource(R.string.btn_hands_free_steps)
+                        }
+                        Card(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .border(1.dp, NeonViolet, RoundedCornerShape(14.dp))
+                                .clickable { showHandsFreeMode = true },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = NeonViolet.copy(alpha = 0.2f))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (currentNote.category == NoteCategory.WORKOUT)
+                                        Icons.Default.FitnessCenter
+                                    else
+                                        Icons.Default.MenuBook,
+                                    contentDescription = null,
+                                    tint = NeonVioletLight,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = handsFreeLabel,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                // Summary Card with DarkSurface, DarkBorder, and NeonViolet highlight
+                // Personal Notes Card (Displayed prominently if filled, or subtle quick-add CTA)
+                if (data.personalNotes.isNotBlank()) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(1.dp, EmeraldLight.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
+                            .clickable { showEditDialog = true },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = EmeraldSuccess.copy(alpha = 0.08f))
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Default.EditNote,
+                                        contentDescription = null,
+                                        tint = EmeraldLight,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = stringResource(R.string.section_personal_notes),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = EmeraldLight
+                                    )
+                                }
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = null,
+                                    tint = EmeraldLight,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = data.personalNotes,
+                                fontSize = 13.sp,
+                                color = TextPrimary,
+                                lineHeight = 20.sp
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                // Summary Card
                 if (currentNote.summary.isNotBlank()) {
                     Card(
                         modifier = Modifier
@@ -277,8 +473,7 @@ fun NoteDetailScreen(
                     Spacer(modifier = Modifier.height(18.dp))
                 }
 
-                // Recipe Times & Servings Chips in DarkSurfaceElevated
-                val data = currentNote.structuredData
+                // Recipe Times & Servings Chips
                 val hasTimes = data.prepTime != null || data.cookTime != null || data.servings != null
                 if (hasTimes) {
                     FlowRow(
@@ -318,25 +513,27 @@ fun NoteDetailScreen(
                                 )
                             }
                         }
-                        data.servings?.let { raw ->
-                            val template = stringResource(R.string.servings_format, raw)
-                            val text = NoteTextFormatter.formatServings(raw, isFrench) { count ->
-                                template.replace(raw, count)
-                            }
-                            if (text.isNotBlank()) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(DarkSurfaceElevated)
-                                        .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                                ) {
-                                    Text(
-                                        text = text,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = CyanAccent
-                                    )
+                        if (data.ingredients.isEmpty()) {
+                            data.servings?.let { raw ->
+                                val template = stringResource(R.string.servings_format, raw)
+                                val text = NoteTextFormatter.formatServings(raw, isFrench) { count ->
+                                    template.replace(raw, count)
+                                }
+                                if (text.isNotBlank()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(DarkSurfaceElevated)
+                                            .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
+                                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(
+                                            text = text,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = CyanAccent
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -344,18 +541,53 @@ fun NoteDetailScreen(
                     Spacer(modifier = Modifier.height(18.dp))
                 }
 
-                // Recipe Ingredients Checklist
-                if (data.ingredients.isNotEmpty()) {
+                // Recipe Ingredients Checklist with Dynamic Portion Scaler & Shopping List Integration
+                if (displayedIngredients.isNotEmpty()) {
                     RecipeChecklist(
-                        ingredients = data.ingredients,
+                        ingredients = displayedIngredients,
+                        baseServings = baseServings,
+                        currentServings = currentServings,
+                        onServingsChange = { newServings -> currentServings = newServings },
                         onToggleIngredient = { index, isChecked ->
                             viewModel.updateIngredientChecked(currentNote, index, isChecked)
+                        },
+                        onAddToShoppingList = {
+                            val unchecked = displayedIngredients.filter { !it.isChecked }
+                            if (unchecked.isEmpty()) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_all_ingredients_checked),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                viewModel.addIngredientsToShoppingList(
+                                    ingredients = unchecked,
+                                    sourceNoteId = currentNote.id,
+                                    sourceNoteTitle = currentNote.title
+                                ) { addedCount ->
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.toast_added_to_shopping_list, addedCount),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    onOpenShoppingList?.invoke()
+                                }
+                            }
                         }
                     )
                     Spacer(modifier = Modifier.height(18.dp))
                 }
 
-                // Steps Timeline List
+                // Places & Spots List (Google Maps 1-Tap)
+                if (data.places.isNotEmpty()) {
+                    PlacesCardList(
+                        places = data.places,
+                        onOpenInMaps = { query -> UrlLauncher.openInMaps(context, query) }
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                }
+
+                // Steps Timeline List with Inline Detected Timers
                 if (data.steps.isNotEmpty()) {
                     val stepTitle = when (currentNote.category) {
                         NoteCategory.RECIPE -> stringResource(R.string.step_title_recipe)
@@ -367,12 +599,16 @@ fun NoteDetailScreen(
                         steps = data.steps,
                         onToggleStep = { stepNumber, isDone ->
                             viewModel.updateStepDone(currentNote, stepNumber, isDone)
+                        },
+                        onStartTimer = { totalSeconds, _ ->
+                            activeTimerRemainingSec = totalSeconds
+                            isTimerRunning = true
                         }
                     )
                     Spacer(modifier = Modifier.height(18.dp))
                 }
 
-                // Tips Card with amber accent border
+                // Tips Card
                 if (data.tips.isNotEmpty()) {
                     Card(
                         modifier = Modifier
@@ -474,7 +710,57 @@ fun NoteDetailScreen(
                     Spacer(modifier = Modifier.height(18.dp))
                 }
 
-                // Tags
+                // Quick Add Personal Note + Re-analyze Reel Buttons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (data.personalNotes.isBlank()) {
+                        OutlinedButton(
+                            onClick = { showEditDialog = true },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, DarkBorderHover),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = TextSecondary)
+                        ) {
+                            Icon(Icons.Default.EditNote, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.btn_add_personal_note),
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.processSharedUrl(
+                                sharedText = currentNote.reelUrl,
+                                context = context,
+                                forceReanalyzeNoteId = currentNote.id
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, DarkBorderHover),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonVioletLight)
+                    ) {
+                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.btn_reanalyze_reel),
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Clickable Tags (jump to filtered search on tap)
                 if (currentNote.tags.isNotEmpty()) {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -487,7 +773,10 @@ fun NoteDetailScreen(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(DarkSurfaceElevated)
                                     .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .clickable {
+                                        onTagClick?.invoke(tag)
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
                             ) {
                                 Text(
                                     text = "#$tag",
@@ -550,91 +839,219 @@ fun NoteDetailScreen(
                     Spacer(modifier = Modifier.height(32.dp))
                 }
 
-                Spacer(modifier = Modifier.navigationBarsPadding().height(70.dp))
+                Spacer(modifier = Modifier.navigationBarsPadding().height(96.dp))
             }
         }
 
-        // Top subtle scrim + Circular Glass Action Buttons overlaying top
-        Box(
+        // Scroll-Reactive Solid Header Bar (eliminates text collision under status bar & glass buttons)
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            DarkBackground.copy(alpha = if (hasThumbnail) 0.55f else 0.94f),
-                            DarkBackground.copy(alpha = if (hasThumbnail) 0.25f else 0.72f),
-                            Color.Transparent
-                        )
-                    )
+                    if (scrollCollapseFraction > 0.65f) {
+                        DarkBackground.copy(alpha = 0.96f)
+                    } else {
+                        Color.Transparent
+                    }
                 )
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                GlassActionButton(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.btn_back),
-                    onClick = onBack
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Favorite
-                    GlassActionButton(
-                        icon = if (currentNote.isFavorite) Icons.Default.Star else Icons.Outlined.StarBorder,
-                        contentDescription = stringResource(R.string.content_desc_favorite),
-                        tint = if (currentNote.isFavorite) GoldStar else TextPrimary,
-                        onClick = { viewModel.toggleFavorite(currentNote) }
-                    )
-
-                    // Copy Markdown
-                    GlassActionButton(
-                        icon = Icons.Default.ContentCopy,
-                        contentDescription = stringResource(R.string.content_desc_copy),
-                        onClick = {
-                            clipboardManager.setText(AnnotatedString(currentNote.markdownContent))
-                            Toast.makeText(context, context.getString(R.string.toast_note_copied), Toast.LENGTH_SHORT).show()
-                        }
-                    )
-
-                    // Share
-                    GlassActionButton(
-                        icon = Icons.Default.Share,
-                        contentDescription = stringResource(R.string.content_desc_share),
-                        onClick = {
-                            UrlLauncher.shareText(
-                                context = context,
-                                title = currentNote.title,
-                                text = currentNote.markdownContent,
-                                chooserTitle = context.getString(R.string.share_note_title)
+                    .background(
+                        if (scrollCollapseFraction <= 0.65f) {
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    DarkBackground.copy(alpha = 0.72f),
+                                    DarkBackground.copy(alpha = 0.35f),
+                                    Color.Transparent
+                                )
                             )
+                        } else {
+                            Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
                         }
                     )
-
-                    // Delete
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     GlassActionButton(
-                        icon = Icons.Default.Delete,
-                        contentDescription = stringResource(R.string.content_desc_delete),
-                        tint = ErrorRed,
-                        onClick = { showDeleteConfirm = true }
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.btn_back),
+                        onClick = onBack
                     )
+
+                    if (scrollCollapseFraction > 0.8f) {
+                        Text(
+                            text = currentNote.title,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 10.dp)
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Edit Note
+                        GlassActionButton(
+                            icon = Icons.Default.Edit,
+                            contentDescription = stringResource(R.string.content_desc_edit),
+                            onClick = { showEditDialog = true }
+                        )
+
+                        // Favorite
+                        GlassActionButton(
+                            icon = if (currentNote.isFavorite) Icons.Default.Star else Icons.Outlined.StarBorder,
+                            contentDescription = stringResource(R.string.content_desc_favorite),
+                            tint = if (currentNote.isFavorite) GoldStar else TextPrimary,
+                            onClick = { viewModel.toggleFavorite(currentNote) }
+                        )
+
+                        // Copy Markdown
+                        GlassActionButton(
+                            icon = Icons.Default.ContentCopy,
+                            contentDescription = stringResource(R.string.content_desc_copy),
+                            onClick = {
+                                clipboardManager.setText(AnnotatedString(currentNote.markdownContent))
+                                Toast.makeText(context, context.getString(R.string.toast_note_copied), Toast.LENGTH_SHORT).show()
+                            }
+                        )
+
+                        // Share
+                        GlassActionButton(
+                            icon = Icons.Default.Share,
+                            contentDescription = stringResource(R.string.content_desc_share),
+                            onClick = {
+                                UrlLauncher.shareText(
+                                    context = context,
+                                    title = currentNote.title,
+                                    text = currentNote.markdownContent,
+                                    chooserTitle = context.getString(R.string.share_note_title)
+                                )
+                            }
+                        )
+
+                        // Delete
+                        GlassActionButton(
+                            icon = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.content_desc_delete),
+                            tint = ErrorRed,
+                            onClick = { showDeleteConfirm = true }
+                        )
+                    }
                 }
+            }
+            if (scrollCollapseFraction > 0.65f) {
+                HorizontalDivider(color = DarkBorder)
             }
         }
 
-        // Anchored Adaptive Banner Ad at bottom
-        Box(
+        // Bottom Floating Active Timer Bar + Anchored Adaptive Banner Ad
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding()
         ) {
+            if (activeTimerRemainingSec != null && !showHandsFreeMode) {
+                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    ActiveTimerBar(
+                        remainingSeconds = activeTimerRemainingSec ?: 0,
+                        isRunning = isTimerRunning,
+                        onTogglePause = { isTimerRunning = !isTimerRunning },
+                        onAddOneMin = {
+                            activeTimerRemainingSec = (activeTimerRemainingSec ?: 0) + 60
+                            isTimerRunning = true
+                        },
+                        onStop = {
+                            activeTimerRemainingSec = null
+                            isTimerRunning = false
+                        }
+                    )
+                }
+            }
             AdaptiveBannerAd(isPro = isPro)
         }
+
+        // Full-Screen Edit Note Overlay (rendered inside root Box so it covers entire screen cleanly)
+        if (showEditDialog) {
+            EditNoteDialog(
+                note = currentNote,
+                onDismiss = { showEditDialog = false },
+                onSave = { newTitle, newCat, newServings, newPrep, newCook, newIngs, newSteps, newNotes ->
+                    showEditDialog = false
+                    viewModel.saveEditedNote(
+                        originalNote = currentNote,
+                        newTitle = newTitle,
+                        newCategory = newCat,
+                        newServings = newServings,
+                        newPrepTime = newPrep,
+                        newCookTime = newCook,
+                        newIngredients = newIngs,
+                        newSteps = newSteps,
+                        newPersonalNotes = newNotes
+                    )
+                    Toast.makeText(context, context.getString(R.string.toast_note_updated), Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
+
+        // Full-Screen Hands-Free Step-by-Step Overlay
+        if (showHandsFreeMode) {
+            HandsFreeModeDialog(
+                title = currentNote.title,
+                steps = data.steps,
+                ingredients = displayedIngredients,
+                activeTimerRemainingSec = activeTimerRemainingSec,
+                isTimerRunning = isTimerRunning,
+                onStartTimer = { secs, _ ->
+                    activeTimerRemainingSec = secs
+                    isTimerRunning = true
+                },
+                onToggleTimerPause = { isTimerRunning = !isTimerRunning },
+                onAddOneMinute = {
+                    activeTimerRemainingSec = (activeTimerRemainingSec ?: 0) + 60
+                    isTimerRunning = true
+                },
+                onStopTimer = {
+                    activeTimerRemainingSec = null
+                    isTimerRunning = false
+                },
+                onToggleStepDone = { stepNum, isDone ->
+                    viewModel.updateStepDone(currentNote, stepNum, isDone)
+                },
+                onDismiss = { showHandsFreeMode = false }
+            )
+        }
+    }
+
+    // Assign Collections Dialog
+    if (showAssignCollections) {
+        AssignCollectionsDialog(
+            collections = collections,
+            assignedCollectionIds = assignedColIds,
+            onToggleCollection = { colId, assign ->
+                viewModel.setNoteInCollection(currentNote.id, colId, assign)
+            },
+            onCreateNewAndAssign = { name, emoji ->
+                viewModel.createCollection(name = name, emoji = emoji, assignNoteId = currentNote.id)
+            },
+            onDeleteCollection = { colId ->
+                viewModel.deleteCollection(colId)
+            },
+            onDismiss = { showAssignCollections = false }
+        )
     }
 
     // Delete Confirmation Dialog
@@ -702,9 +1119,9 @@ private fun GlassActionButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(40.dp)
+            .size(38.dp)
             .clip(CircleShape)
-            .background(DarkSurface.copy(alpha = 0.82f))
+            .background(DarkSurface.copy(alpha = 0.88f))
             .border(1.dp, DarkBorder, CircleShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -716,7 +1133,7 @@ private fun GlassActionButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(17.dp)
         )
     }
 }

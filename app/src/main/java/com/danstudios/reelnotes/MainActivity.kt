@@ -50,6 +50,7 @@ import com.danstudios.reelnotes.ui.navigation.safePopBackStack
 import com.danstudios.reelnotes.ui.screens.NoteDetailScreen
 import com.danstudios.reelnotes.ui.screens.NotesListScreen
 import com.danstudios.reelnotes.ui.screens.SettingsScreen
+import com.danstudios.reelnotes.ui.screens.ShoppingListScreen
 import com.danstudios.reelnotes.ui.theme.DarkBackground
 import com.danstudios.reelnotes.ui.theme.DarkSurfaceElevated
 import com.danstudios.reelnotes.ui.theme.NeonViolet
@@ -144,6 +145,16 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
+                        LaunchedEffect(Unit) {
+                            viewModel.duplicateNoteOpenedEvent.collectLatest {
+                                android.widget.Toast.makeText(
+                                    localizedContext,
+                                    localizedContext.getString(R.string.toast_duplicate_opened),
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+
                         NavHost(
                             navController = navController,
                             startDestination = Screen.NotesList.route
@@ -156,6 +167,9 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onSettingsClick = {
                                         navController.navigate(Screen.Settings.route)
+                                    },
+                                    onShoppingListClick = {
+                                        navController.navigate(Screen.ShoppingList.route)
                                     }
                                 )
                             }
@@ -180,6 +194,25 @@ class MainActivity : ComponentActivity() {
                                             InterstitialAdController.preload(this@MainActivity)
                                             navController.safePopBackStack()
                                         }
+                                    },
+                                    onTagClick = { tag ->
+                                        viewModel.setCategory(null)
+                                        viewModel.setSelectedCollection(null)
+                                        viewModel.setSearchQuery(tag)
+                                        navController.safePopBackStack()
+                                    },
+                                    onOpenShoppingList = {
+                                        navController.navigate(Screen.ShoppingList.route)
+                                    }
+                                )
+                            }
+
+                            composable(Screen.ShoppingList.route) {
+                                ShoppingListScreen(
+                                    viewModel = viewModel,
+                                    onBack = { navController.safePopBackStack() },
+                                    onOpenNote = { targetNoteId ->
+                                        navController.navigate(Screen.NoteDetail.createRoute(targetNoteId))
                                     }
                                 )
                             }

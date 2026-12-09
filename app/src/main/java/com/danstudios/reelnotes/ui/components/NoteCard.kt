@@ -159,10 +159,11 @@ fun NoteCard(
                 val ingCount = note.structuredData.ingredients.size
                 val checkedIngCount = note.structuredData.ingredients.count { it.isChecked }
                 val stepCount = note.structuredData.steps.size
+                val placeCount = note.structuredData.places.size
                 val servings = note.structuredData.servings
                 val isFrench = LocalConfiguration.current.locales[0].language.startsWith("fr", ignoreCase = true)
 
-                val hasStats = prepTime != null || ingCount > 0 || stepCount > 0 || servings != null
+                val hasStats = prepTime != null || ingCount > 0 || stepCount > 0 || placeCount > 0 || servings != null
                 if (hasStats) {
                     Spacer(modifier = Modifier.height(12.dp))
                     FlowRow(
@@ -192,6 +193,12 @@ fun NoteCard(
                         }
                         if (stepCount > 0) {
                             MetadataPill(text = stringResource(R.string.steps_count_format, stepCount), color = TextSecondary)
+                        }
+                        if (placeCount > 0) {
+                            MetadataPill(text = "📍 $placeCount", color = EmeraldLight)
+                        }
+                        if (note.structuredData.personalNotes.isNotBlank()) {
+                            MetadataPill(text = "✏️", color = NeonVioletLight)
                         }
                     }
                 }

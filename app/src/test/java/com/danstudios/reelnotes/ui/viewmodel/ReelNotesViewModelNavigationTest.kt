@@ -27,6 +27,7 @@ class ReelNotesViewModelNavigationTest {
     private val fakeDao = object : ReelNoteDao {
         override fun getAllNotes(): Flow<List<ReelNoteEntity>> = flowOf(emptyList())
         override fun getNoteById(id: Long): Flow<ReelNoteEntity?> = flowOf(null)
+        override suspend fun getNoteByShortcode(shortcode: String): ReelNoteEntity? = null
         override fun getFavoriteNotes(): Flow<List<ReelNoteEntity>> = flowOf(emptyList())
         override fun getNotesByCategory(category: String): Flow<List<ReelNoteEntity>> = flowOf(emptyList())
         override fun searchNotes(query: String): Flow<List<ReelNoteEntity>> = flowOf(emptyList())

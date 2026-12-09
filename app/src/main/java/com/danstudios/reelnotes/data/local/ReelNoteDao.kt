@@ -12,6 +12,9 @@ interface ReelNoteDao {
     @Query("SELECT * FROM reel_notes WHERE id = :id")
     fun getNoteById(id: Long): Flow<ReelNoteEntity?>
 
+    @Query("SELECT * FROM reel_notes WHERE shortcode = :shortcode ORDER BY createdAt DESC LIMIT 1")
+    suspend fun getNoteByShortcode(shortcode: String): ReelNoteEntity?
+
     @Query("SELECT * FROM reel_notes WHERE isFavorite = 1 ORDER BY createdAt DESC")
     fun getFavoriteNotes(): Flow<List<ReelNoteEntity>>
 

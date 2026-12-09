@@ -30,7 +30,11 @@ class ReelNotesApp : Application() {
     override fun onCreate() {
         super.onCreate()
         database = AppDatabase.getDatabase(this)
-        repository = ReelNoteRepository(database.reelNoteDao())
+        repository = ReelNoteRepository(
+            reelNoteDao = database.reelNoteDao(),
+            shoppingItemDao = database.shoppingItemDao(),
+            collectionDao = database.collectionDao()
+        )
         preferences = PreferencesManager(this)
         billingManager = RevenueCatBillingManager(preferences)
         billingManager.initialize(this)

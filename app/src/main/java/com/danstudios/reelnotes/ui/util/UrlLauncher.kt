@@ -173,6 +173,46 @@ object UrlLauncher {
     }
 
     /**
+     * Opens a location, restaurant, or address query directly in Google Maps (or fallback web search).
+     */
+    fun openInMaps(context: Context, query: String) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return
+
+        val activity = findActivity(context)
+        val launchContext = activity ?: context
+        val geoUri = Uri.parse("geo:0,0?q=${Uri.encode(trimmed)}")
+
+        val gmapsIntent = Intent(Intent.ACTION_VIEW, geoUri).apply {
+            setPackage("com.google.android.apps.maps")
+            if (activity == null) {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        }
+
+        try {
+            launchContext.startActivity(gmapsIntent)
+            return
+        } catch (_: Exception) {
+            // Fall through to generic geo handler or web maps
+        }
+
+        val genericGeoIntent = Intent(Intent.ACTION_VIEW, geoUri).apply {
+            if (activity == null) {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        }
+        try {
+            launchContext.startActivity(genericGeoIntent)
+            return
+        } catch (_: Exception) {
+            // Fall back to Google Maps web URL
+        }
+
+        openWebUrl(context, "https://www.google.com/maps/search/?api=1&query=${Uri.encode(trimmed)}")
+    }
+
+    /**
      * Safely opens the system share sheet.
      */
     fun shareText(context: Context, title: String, text: String, chooserTitle: String = "Partager") {

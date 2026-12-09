@@ -158,4 +158,76 @@
     <string name="toast_restore_success">Purchases restored successfully!</string>
     <string name="toast_restore_no_purchase">No previous purchases found for this Google Play account.</string>
     <string name="toast_billing_error">An error occurred during the operation.</string>
+
+    <!-- Portions & Metric Scaling -->
+    <string name="portions_label">Servings</string>
+    <string name="portions_reset">Reset</string>
+    <string name="portion_singular">%1$d serving</string>
+    <string name="portion_plural">%1$d servings</string>
+
+    <!-- Hands-Free Cooking / Workout Mode & Step Timers -->
+    <string name="btn_hands_free_recipe">Hands-Free Cooking Mode</string>
+    <string name="btn_hands_free_workout">Start Workout Mode</string>
+    <string name="btn_hands_free_steps">Step-by-Step Mode</string>
+    <string name="hands_free_step_progress">Step %1$d of %2$d</string>
+    <string name="hands_free_prev">Previous</string>
+    <string name="hands_free_next">Next Step</string>
+    <string name="hands_free_finish">Finish</string>
+    <string name="hands_free_screen_stays_on">Screen stays awake</string>
+    <string name="timer_start_format">Timer %1$s</string>
+    <string name="timer_active_label">Active Timer</string>
+    <string name="timer_finished_label">Time\'s up!</string>
+    <string name="timer_plus_one_min">+1 min</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_stop">Stop</string>
+
+    <!-- Shopping List -->
+    <string name="shopping_list_title">Shopping List</string>
+    <string name="btn_add_to_shopping_list">Add to Shopping List</string>
+    <string name="toast_added_to_shopping_list">%1$d ingredients added to your shopping list</string>
+    <string name="toast_all_ingredients_checked">All ingredients are already checked off</string>
+    <string name="shopping_empty_title">Your shopping list is empty</string>
+    <string name="shopping_empty_subtitle">Add unchecked ingredients from any recipe in one tap, or type items above.</string>
+    <string name="shopping_add_placeholder">Add an item (e.g. Bread, Milk...)</string>
+    <string name="shopping_clear_checked">Clear checked</string>
+    <string name="shopping_share_list">Share list</string>
+    <string name="shopping_items_remaining">%1$d to buy</string>
+
+    <!-- Edit Note, Personal Notes, Duplicate & Undo -->
+    <string name="content_desc_edit">Edit</string>
+    <string name="edit_note_title">Edit Note</string>
+    <string name="edit_field_title">Title</string>
+    <string name="edit_field_category">Category</string>
+    <string name="edit_field_servings">Servings</string>
+    <string name="edit_field_prep_time">Prep time</string>
+    <string name="edit_field_cook_time">Cook time</string>
+    <string name="edit_field_personal_notes">Personal Notes</string>
+    <string name="edit_personal_notes_placeholder">E.g. Use less chili oil next time, family loved it...</string>
+    <string name="edit_add_ingredient">+ Add ingredient</string>
+    <string name="edit_ing_name_hint">Ingredient</string>
+    <string name="edit_ing_qty_hint">Qty</string>
+    <string name="edit_ing_unit_hint">Unit</string>
+    <string name="edit_add_step">+ Add step</string>
+    <string name="edit_step_hint">Step instruction</string>
+    <string name="btn_save">Save</string>
+    <string name="section_personal_notes">Personal Notes</string>
+    <string name="btn_add_personal_note">Add personal note</string>
+    <string name="toast_note_updated">Note updated</string>
+    <string name="toast_duplicate_opened">This Reel was already saved</string>
+    <string name="btn_reanalyze_reel">Re-analyze with AI</string>
+    <string name="snackbar_note_deleted">Note deleted</string>
+    <string name="snackbar_undo">Undo</string>
+
+    <!-- Places (Google Maps) & Collections -->
+    <string name="section_places">Places &amp; Spots</string>
+    <string name="btn_open_google_maps">Open in Google Maps</string>
+    <string name="collections_label">Collections</string>
+    <string name="btn_new_collection">+ Collection</string>
+    <string name="dialog_new_collection_title">New Collection</string>
+    <string name="dialog_new_collection_placeholder">E.g. Quick Dinners, Rome Trip...</string>
+    <string name="btn_create">Create</string>
+    <string name="btn_manage_collections">Save to collection</string>
+    <string name="dialog_assign_collections_title">Save to Collection</string>
+    <string name="dialog_no_collections_yet">Create your first collection to organize notes by project or theme.</string>
 </resources>

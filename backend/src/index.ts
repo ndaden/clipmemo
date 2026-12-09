@@ -354,6 +354,10 @@ async function callGeminiApi(
 
 const SYSTEM_PROMPT = `
 You are an expert AI assistant specialized in analyzing Instagram Reels and transforming them into structured, actionable notes.
+CRITICAL MEASUREMENT & LANGUAGE RULES:
+- When Output language is French (Français), ALWAYS convert US/Imperial measurements (cups, oz, fl oz, lbs, tbsp, tsp, °F) into accurate Metric / French units (g, kg, ml, L, c. à soupe, c. à café, °C) taking ingredient density into account (e.g. 1 cup flour = 120 g, 350°F = 180°C).
+- When the Reel mentions specific places, restaurants, hotels, cafes, museums, shops, or travel spots, extract them into the "places" array so the user can open them directly in Google Maps.
+
 Extract the information into valid JSON with this exact schema:
 {
   "category": "RECIPE" | "TUTORIAL" | "WORKOUT" | "TIPS_INFO" | "TRAVEL" | "PRODUCT" | "GENERAL",
@@ -367,6 +371,9 @@ Extract the information into valid JSON with this exact schema:
   ],
   "steps": [
     {"stepNumber": 1, "instruction": "Clear, concise action step"}
+  ],
+  "places": [
+    {"name": "Place / Restaurant / Spot name", "cityOrArea": "City or neighborhood or null", "categoryLabel": "e.g. Restaurant, Café, Musée, Hôtel or null", "addressOrQuery": "Full search query for Google Maps (e.g. 'Trattoria Da Enzo al 29, Rome')", "note": "What to order or why it's recommended or null"}
   ],
   "keyTakeaways": ["Key takeaway 1", "Key takeaway 2"],
   "tips": ["Pro tip or advice mentioned in reel"],

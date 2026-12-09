@@ -3,15 +3,21 @@ package com.danstudios.reelnotes.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -32,6 +38,10 @@ import com.danstudios.reelnotes.ui.theme.*
 fun RecipeChecklist(
     ingredients: List<IngredientItem>,
     onToggleIngredient: (Int, Boolean) -> Unit,
+    baseServings: Int = 1,
+    currentServings: Int = baseServings,
+    onServingsChange: ((Int) -> Unit)? = null,
+    onAddToShoppingList: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val totalCount = ingredients.size
@@ -67,6 +77,62 @@ fun RecipeChecklist(
             )
         }
 
+        // Dynamic Portion Scaler Row
+        if (onServingsChange != null) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(DarkSurface)
+                    .border(1.dp, DarkBorder, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = if (currentServings <= 1)
+                            stringResource(R.string.portion_singular, currentServings)
+                        else
+                            stringResource(R.string.portion_plural, currentServings),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CyanAccent
+                    )
+                    if (currentServings != baseServings) {
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = stringResource(R.string.portions_reset),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = NeonVioletLight,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .clickable { onServingsChange(baseServings) }
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PortionStepButton(
+                        icon = Icons.Default.Remove,
+                        enabled = currentServings > 1,
+                        onClick = { onServingsChange((currentServings - 1).coerceAtLeast(1)) }
+                    )
+                    PortionStepButton(
+                        icon = Icons.Default.Add,
+                        enabled = currentServings < 24,
+                        onClick = { onServingsChange((currentServings + 1).coerceAtMost(24)) }
+                    )
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(8.dp))
 
         // Live Progress Bar Card
@@ -74,7 +140,7 @@ fun RecipeChecklist(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+            border = BorderStroke(1.dp, DarkBorder)
         ) {
             Column(
                 modifier = Modifier
@@ -128,6 +194,62 @@ fun RecipeChecklist(
                 )
             }
         }
+
+        // One-Tap Add Unchecked Ingredients to Global Shopping List
+        if (onAddToShoppingList != null && totalCount > 0) {
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onAddToShoppingList,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.5f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = CyanAccent.copy(alpha = 0.08f),
+                    contentColor = CyanAccent
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ShoppingCart,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.btn_add_to_shopping_list),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PortionStepButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(if (enabled) DarkSurfaceElevated else DarkSurface)
+            .border(1.dp, if (enabled) DarkBorderHover else DarkBorder, CircleShape)
+            .clickable(
+                enabled = enabled,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = Color.White),
+                onClick = onClick
+            )
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (enabled) TextPrimary else TextPlaceholder,
+            modifier = Modifier.size(16.dp)
+        )
     }
 }
 

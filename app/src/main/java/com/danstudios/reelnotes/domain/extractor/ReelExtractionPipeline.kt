@@ -3,6 +3,7 @@ package com.danstudios.reelnotes.domain.extractor
 import android.content.Context
 import androidx.annotation.StringRes
 import com.danstudios.reelnotes.R
+import com.danstudios.reelnotes.data.local.ThumbnailCacheManager
 import com.danstudios.reelnotes.data.network.GeminiAiOutput
 import com.danstudios.reelnotes.data.network.GeminiSummarizer
 import com.danstudios.reelnotes.data.network.InstagramMetadataFetcher
@@ -10,6 +11,8 @@ import com.danstudios.reelnotes.domain.model.NoteCategory
 import com.danstudios.reelnotes.domain.model.ReelNote
 import com.danstudios.reelnotes.domain.model.StructuredNoteData
 import com.danstudios.reelnotes.domain.util.CaptionSanitizer
+import com.danstudios.reelnotes.domain.util.TravelPlaceDetector
+import com.danstudios.reelnotes.domain.util.UnitConverter
 import com.danstudios.reelnotes.domain.util.UrlParser
 
 enum class ProcessingStage(@StringRes val labelRes: Int) {
@@ -87,7 +90,12 @@ object ReelExtractionPipeline {
             )
         }
 
-        val thumb = fetchedMeta.thumbnailUrl
+        // Cache thumbnail locally so expiring Instagram CDN links never break cards
+        val thumb = ThumbnailCacheManager.cacheThumbnailIfPossible(
+            context = context,
+            shortcode = shortcode,
+            remoteUrl = fetchedMeta.thumbnailUrl
+        )
 
         var aiResult: GeminiAiOutput? = null
 
@@ -108,24 +116,47 @@ object ReelExtractionPipeline {
             aiResult = GeminiSummarizer.summarize(combinedCaption, preferredLanguage)
         }
 
+        val isFrench = preferredLanguage.startsWith("fr", ignoreCase = true)
+
         // 5. Build structured note if AI succeeded (reject boilerplate/unavailable hallucinated notes)
         if (aiResult != null &&
             !CaptionSanitizer.isInstagramBoilerplateOrUnavailable("${aiResult.title} ${aiResult.summary}")
         ) {
             onStageUpdate?.invoke(ProcessingStage.GENERATING)
             val category = NoteCategory.fromString(aiResult.category)
+            val normalizedIngredients = if (isFrench) {
+                aiResult.ingredients.map { UnitConverter.toMetricIngredient(it, isFrench = true) }
+            } else {
+                aiResult.ingredients
+            }
+            val normalizedSteps = if (isFrench) {
+                aiResult.steps.map { it.copy(instruction = UnitConverter.convertFahrenheitInText(it.instruction)) }
+            } else {
+                aiResult.steps
+            }
+
+            val enrichedPlaces = TravelPlaceDetector.enrichPlacesIfMissing(
+                category = category,
+                title = aiResult.title,
+                rawCaption = combinedCaption,
+                steps = normalizedSteps,
+                keyTakeaways = aiResult.keyTakeaways,
+                existingPlaces = aiResult.places
+            )
+
             val structuredData = StructuredNoteData(
                 summary = aiResult.summary,
-                ingredients = aiResult.ingredients,
-                steps = aiResult.steps,
+                ingredients = normalizedIngredients,
+                steps = normalizedSteps,
                 keyTakeaways = aiResult.keyTakeaways,
                 prepTime = aiResult.prepTime,
                 cookTime = aiResult.cookTime,
                 servings = aiResult.servings,
-                tips = aiResult.tips
+                tips = aiResult.tips,
+                places = enrichedPlaces
             )
 
-            val markdown = buildAiMarkdown(
+            val markdown = buildMarkdown(
                 title = aiResult.title,
                 author = author,
                 reelUrl = cleanUrl,
@@ -158,7 +189,7 @@ object ReelExtractionPipeline {
 
         // 7. Offline Heuristic NLP Extractor
         onStageUpdate?.invoke(ProcessingStage.ANALYZING_OFFLINE)
-        return OfflineHeuristicExtractor.extract(
+        val offlineNote = OfflineHeuristicExtractor.extract(
             caption = combinedCaption.ifBlank { "Reel Instagram $shortcode" },
             reelUrl = cleanUrl,
             shortcode = shortcode,
@@ -166,9 +197,43 @@ object ReelExtractionPipeline {
             thumbnailUrl = thumb,
             preferredLanguage = preferredLanguage
         )
+        return if (isFrench) {
+            val metricIngs = offlineNote.structuredData.ingredients.map {
+                UnitConverter.toMetricIngredient(it, isFrench = true)
+            }
+            val metricSteps = offlineNote.structuredData.steps.map {
+                it.copy(instruction = UnitConverter.convertFahrenheitInText(it.instruction))
+            }
+            val enrichedOfflinePlaces = TravelPlaceDetector.enrichPlacesIfMissing(
+                category = offlineNote.category,
+                title = offlineNote.title,
+                rawCaption = combinedCaption,
+                steps = metricSteps,
+                keyTakeaways = offlineNote.structuredData.keyTakeaways,
+                existingPlaces = offlineNote.structuredData.places
+            )
+            val updatedData = offlineNote.structuredData.copy(
+                ingredients = metricIngs,
+                steps = metricSteps,
+                places = enrichedOfflinePlaces
+            )
+            offlineNote.copy(
+                structuredData = updatedData,
+                markdownContent = buildMarkdown(
+                    title = offlineNote.title,
+                    author = offlineNote.author,
+                    reelUrl = offlineNote.reelUrl,
+                    category = offlineNote.category,
+                    structuredData = updatedData,
+                    tags = offlineNote.tags
+                )
+            )
+        } else {
+            offlineNote
+        }
     }
 
-    private fun buildAiMarkdown(
+    fun buildMarkdown(
         title: String,
         author: String?,
         reelUrl: String,
@@ -218,6 +283,16 @@ object ReelExtractionPipeline {
             sb.append("\n")
         }
 
+        if (structuredData.places.isNotEmpty()) {
+            sb.append("## Lieux & Adresses\n")
+            for (place in structuredData.places) {
+                val loc = place.cityOrArea?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""
+                val note = place.note?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: ""
+                sb.append("- 📍 **${place.name}**$loc$note\n")
+            }
+            sb.append("\n")
+        }
+
         if (structuredData.tips.isNotEmpty()) {
             sb.append("## Astuces du chef\n")
             for (tip in structuredData.tips) {
@@ -232,6 +307,11 @@ object ReelExtractionPipeline {
                 sb.append("- $pt\n")
             }
             sb.append("\n")
+        }
+
+        if (structuredData.personalNotes.isNotBlank()) {
+            sb.append("## Mes notes personnelles\n")
+            sb.append("${structuredData.personalNotes}\n\n")
         }
 
         if (tags.isNotEmpty()) {

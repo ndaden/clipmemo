@@ -5,6 +5,7 @@ import android.util.Log
 import com.danstudios.reelnotes.BuildConfig
 import com.danstudios.reelnotes.domain.model.IngredientItem
 import com.danstudios.reelnotes.domain.model.NoteCategory
+import com.danstudios.reelnotes.domain.model.PlaceItem
 import com.danstudios.reelnotes.domain.model.StepItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,6 +30,7 @@ data class GeminiAiOutput(
     val steps: List<StepItem> = emptyList(),
     val keyTakeaways: List<String> = emptyList(),
     val tips: List<String> = emptyList(),
+    val places: List<PlaceItem> = emptyList(),
     val tags: List<String> = emptyList()
 ) {
     val categoryEnum: NoteCategory get() = NoteCategory.fromString(category)
