@@ -10,20 +10,31 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.danstudios.reelnotes.R
 import com.danstudios.reelnotes.domain.model.NoteCategory
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
+import com.danstudios.reelnotes.ui.theme.visualStyle
 
 internal fun visibleCategories(
     counts: Map<NoteCategory?, Int>,
@@ -44,6 +55,7 @@ fun CategoryChipRow(
     totalNotesCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
+    val colors = ClipMemoTheme.colors
     val categoriesToShow = remember(categoryCounts, selectedCategory) {
         visibleCategories(categoryCounts, selectedCategory)
     }
@@ -52,30 +64,37 @@ fun CategoryChipRow(
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // "Tout" Chip
         val isAllSelected = selectedCategory == null && !onlyFavorites
-        ModernChip(
+        EditorialFilterChip(
             label = stringResource(R.string.category_all),
+            icon = Icons.Outlined.Apps,
             count = if (totalNotesCount > 0) totalNotesCount else categoryCounts[null],
             isSelected = isAllSelected,
+            activeBg = colors.primarySoft,
+            activeBorder = colors.primaryBorder,
+            activeText = colors.primaryText,
             onClick = {
                 if (onlyFavorites) onToggleFavorites()
                 onCategorySelected(null)
             }
         )
 
-        // Specific non-empty (or currently selected) category chips
         for (category in categoriesToShow) {
             val isSelected = selectedCategory == category && !onlyFavorites
             val count = categoryCounts[category]
-            ModernChip(
+            val style = category.visualStyle()
+            EditorialFilterChip(
                 label = stringResource(category.labelRes),
+                icon = style.icon,
                 count = count,
                 isSelected = isSelected,
+                activeBg = style.containerColor,
+                activeBorder = style.borderColor,
+                activeText = style.contentColor,
                 onClick = {
                     if (onlyFavorites) onToggleFavorites()
                     if (selectedCategory == category) {
@@ -90,65 +109,90 @@ fun CategoryChipRow(
 }
 
 @Composable
-private fun ModernChip(
+private fun EditorialFilterChip(
     label: String,
+    icon: ImageVector,
     count: Int?,
     isSelected: Boolean,
+    activeBg: Color,
+    activeBorder: Color,
+    activeText: Color,
     onClick: () -> Unit
 ) {
+    val colors = ClipMemoTheme.colors
     val bgColor by animateColorAsState(
-        targetValue = if (isSelected) NeonViolet.copy(alpha = 0.25f) else DarkSurface,
-        animationSpec = tween(durationMillis = 200),
+        targetValue = if (isSelected) activeBg else colors.surface,
+        animationSpec = tween(durationMillis = 180),
         label = "chipBg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (isSelected) NeonViolet else DarkBorder,
-        animationSpec = tween(durationMillis = 200),
+        targetValue = if (isSelected) activeBorder else colors.border,
+        animationSpec = tween(durationMillis = 180),
         label = "chipBorder"
     )
     val textColor by animateColorAsState(
-        targetValue = if (isSelected) TextPrimary else TextSecondary,
-        animationSpec = tween(durationMillis = 200),
+        targetValue = if (isSelected) activeText else colors.textSecondary,
+        animationSpec = tween(durationMillis = 180),
         label = "chipText"
     )
 
-    Row(
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(20.dp))
+            .defaultMinSize(minHeight = 48.dp)
+            .semantics {
+                role = Role.Tab
+                selected = isSelected
+            }
+            .clip(RoundedCornerShape(14.dp))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
+                indication = ripple(color = activeText),
                 onClick = onClick
             )
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(vertical = 4.dp)
     ) {
-        Text(
-            text = label,
-            fontSize = 13.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-            color = textColor
-        )
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(bgColor)
+                .border(1.dp, borderColor, RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = textColor,
+                modifier = Modifier.size(16.dp)
+            )
 
-        count?.let { cnt ->
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        if (isSelected) NeonViolet.copy(alpha = 0.35f)
-                        else DarkSurfaceElevated
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                color = textColor,
+                maxLines = 1
+            )
+
+            count?.let { cnt ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            if (isSelected) activeText.copy(alpha = 0.14f)
+                            else colors.surfaceElevated
+                        )
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = cnt.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isSelected) activeText else colors.textTertiary
                     )
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = cnt.toString(),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isSelected) NeonVioletLight else TextTertiary
-                )
+                }
             }
         }
     }

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,7 +24,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.danstudios.reelnotes.R
 import com.danstudios.reelnotes.data.network.InstagramSessionManager
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
 
 private const val FALLBACK_MOBILE_LOGIN_USER_AGENT =
     "Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
@@ -62,12 +62,11 @@ fun InstagramLoginDialog(
     onDismiss: () -> Unit,
     onLoginSuccess: () -> Unit
 ) {
+    val colors = ClipMemoTheme.colors
     val withLocalized = rememberLocalizedDialogProviders()
     var isLoading by remember { mutableStateOf(true) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
-    // Periodically poll for session cookie so we detect login immediately
-    // even if Instagram uses AJAX or redirects without triggering full page reload.
     LaunchedEffect(Unit) {
         while (true) {
             kotlinx.coroutines.delay(800)
@@ -96,17 +95,17 @@ fun InstagramLoginDialog(
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
-                    .border(1.dp, DarkBorder, RoundedCornerShape(20.dp)),
-                shape = RoundedCornerShape(20.dp),
-                color = DarkSurface
+                    .border(1.dp, colors.border, RoundedCornerShape(22.dp)),
+                shape = RoundedCornerShape(22.dp),
+                color = colors.surface
             ) {
                 withLocalized {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        // Header
+                        // Header (48dp touch targets)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -115,31 +114,37 @@ fun InstagramLoginDialog(
                                     text = stringResource(R.string.instagram_login_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = TextPrimary
+                                    color = colors.textPrimary
                                 )
                                 Text(
                                     text = stringResource(R.string.instagram_login_subtitle),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
+                                    color = colors.textSecondary
                                 )
                             }
-                            IconButton(onClick = { webViewRef?.reload() }) {
+                            IconButton(
+                                onClick = { webViewRef?.reload() },
+                                modifier = Modifier.size(48.dp)
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Default.Refresh,
+                                    imageVector = Icons.Outlined.Refresh,
                                     contentDescription = stringResource(R.string.content_desc_refresh),
-                                    tint = TextSecondary
+                                    tint = colors.textSecondary
                                 )
                             }
-                            IconButton(onClick = onDismiss) {
+                            IconButton(
+                                onClick = onDismiss,
+                                modifier = Modifier.size(48.dp)
+                            ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
                                     contentDescription = stringResource(R.string.btn_close),
-                                    tint = TextPrimary
+                                    tint = colors.textPrimary
                                 )
                             }
                         }
 
-                        HorizontalDivider(color = DarkBorder)
+                        HorizontalDivider(color = colors.border)
 
                         Box(modifier = Modifier.weight(1f)) {
                             AndroidView(
@@ -156,9 +161,6 @@ fun InstagramLoginDialog(
                                             domStorageEnabled = true
                                             databaseEnabled = true
                                             useWideViewPort = true
-                                            // Use clean Mobile Android Chrome User-Agent (without "; wv)") so Instagram
-                                            // directly renders the mobile username/password form instead of the
-                                            // "Get the full experience with the tablet app / Open Instagram" interstitial.
                                             val rawUa = runCatching { WebSettings.getDefaultUserAgent(ctx) }
                                                 .getOrNull() ?: userAgentString
                                             userAgentString = buildInstagramLoginUserAgent(rawUa)
@@ -176,11 +178,6 @@ fun InstagramLoginDialog(
                                             }
                                         }
 
-                                        // Aucun script n'est injecte dans la page Instagram : l'utilisateur
-                                        // interagit lui-meme avec la banniere de cookies et le formulaire.
-                                        // Cliquer programmatiquement sur les boutons d'un service tiers
-                                        // constitue une interaction automatisee, signalee aussi bien par
-                                        // la revue Play que par la detection anti-robot de Meta.
                                         webViewClient = object : WebViewClient() {
                                             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                                                 super.onPageStarted(view, url, favicon)
@@ -202,7 +199,6 @@ fun InstagramLoginDialog(
 
                                             override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
                                                 val reqUrl = request?.url?.toString() ?: return false
-                                                // Block intent://, instagram://, market://, or Play Store redirects
                                                 if (shouldBlockExternalAppRedirect(reqUrl)) {
                                                     android.util.Log.d("InstaLoginDialog", "Blocked external redirect: $reqUrl")
                                                     return true
@@ -222,8 +218,8 @@ fun InstagramLoginDialog(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .align(Alignment.TopCenter),
-                                    color = NeonViolet,
-                                    trackColor = DarkSurfaceElevated
+                                    color = colors.primary,
+                                    trackColor = colors.surfaceElevated
                                 )
                             }
                         }

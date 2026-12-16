@@ -230,4 +230,19 @@
     <string name="btn_manage_collections">Save to collection</string>
     <string name="dialog_assign_collections_title">Save to Collection</string>
     <string name="dialog_no_collections_yet">Create your first collection to organize notes by project or theme.</string>
+
+    <!-- Theme & Editorial Redesign -->
+    <string name="settings_theme_title">Appearance</string>
+    <string name="settings_theme_desc">Choose a clean editorial light theme, dark theme, or match system settings.</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="home_notes_count">%1$d saved notes</string>
+    <string name="home_notes_count_singular">%1$d saved note</string>
+    <string name="card_personal_note_badge">Personal note</string>
+    <string name="places_count_format">%1$d places</string>
+    <string name="places_count_singular">%1$d place</string>
+    <string name="content_desc_more_actions">More actions</string>
+    <string name="content_desc_decrease_servings">Decrease servings</string>
+    <string name="content_desc_increase_servings">Increase servings</string>
 </resources>

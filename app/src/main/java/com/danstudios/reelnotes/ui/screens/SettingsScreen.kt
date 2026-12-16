@@ -8,35 +8,37 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.danstudios.reelnotes.BuildConfig
 import com.danstudios.reelnotes.R
 import com.danstudios.reelnotes.billing.ProOfferState
 import com.danstudios.reelnotes.ui.components.InstagramLoginDialog
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
+import com.danstudios.reelnotes.ui.theme.ThemeMode
 import com.danstudios.reelnotes.ui.util.UrlLauncher
 import com.danstudios.reelnotes.ui.viewmodel.ReelNotesViewModel
 
@@ -46,8 +48,11 @@ fun SettingsScreen(
     viewModel: ReelNotesViewModel,
     onBack: () -> Unit
 ) {
+    val colors = ClipMemoTheme.colors
     val context = LocalContext.current
     val preferredLanguage by viewModel.preferredLanguage.collectAsState()
+    val themeModeRaw by viewModel.themeMode.collectAsState()
+    val currentThemeMode = ThemeMode.fromStorage(themeModeRaw)
     val isInstagramLoggedIn by viewModel.isInstagramLoggedIn.collectAsState()
 
     var showLoginDialog by remember { mutableStateOf(false) }
@@ -67,361 +72,444 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = colors.background,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.settings_title),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.textPrimary
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.size(48.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.btn_back),
-                            tint = TextPrimary
+                            tint = colors.textPrimary
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = DarkBackground
+                    containerColor = colors.background
                 )
             )
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter
         ) {
-            // Section 1: ClipMemo Pro (In-App Purchase / No Ads)
-            ProSettingsCard(viewModel = viewModel)
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Section 2: Instagram Session (Optional)
-            Text(
-                text = stringResource(R.string.settings_instagram_title),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = NeonVioletLight
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Card(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface)
+                    .widthIn(max = 680.dp)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_instagram_desc),
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        lineHeight = 18.sp
-                    )
+                // Section 1: ClipMemo Pro (Lifetime Ad-Free)
+                ProSettingsCard(viewModel = viewModel)
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DarkSurfaceElevated)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
+                // Section 2: Appearance / Theme Mode (System / Light / Dark)
+                SettingsSectionHeader(title = stringResource(R.string.settings_theme_title))
+                Spacer(modifier = Modifier.height(10.dp))
+                EditorialSettingsCard {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_theme_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Row(
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(
-                                    if (isInstagramLoggedIn)
-                                        EmeraldSuccess.copy(alpha = 0.15f)
-                                    else
-                                        DarkSurface
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(colors.surfaceElevated)
+                                .border(1.dp, colors.border, RoundedCornerShape(14.dp))
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            ThemeModeSegment(
+                                label = stringResource(R.string.theme_system),
+                                icon = Icons.Outlined.BrightnessAuto,
+                                selected = currentThemeMode == ThemeMode.SYSTEM,
+                                onClick = { viewModel.updateThemeMode(ThemeMode.SYSTEM.storageKey) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            ThemeModeSegment(
+                                label = stringResource(R.string.theme_light),
+                                icon = Icons.Outlined.LightMode,
+                                selected = currentThemeMode == ThemeMode.LIGHT,
+                                onClick = { viewModel.updateThemeMode(ThemeMode.LIGHT.storageKey) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            ThemeModeSegment(
+                                label = stringResource(R.string.theme_dark),
+                                icon = Icons.Outlined.DarkMode,
+                                selected = currentThemeMode == ThemeMode.DARK,
+                                onClick = { viewModel.updateThemeMode(ThemeMode.DARK.storageKey) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Section 3: Instagram Session (Optional)
+                SettingsSectionHeader(title = stringResource(R.string.settings_instagram_title))
+                Spacer(modifier = Modifier.height(10.dp))
+                EditorialSettingsCard {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_instagram_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isInstagramLoggedIn) colors.successSoft else colors.surfaceElevated)
+                                .border(
+                                    1.dp,
+                                    if (isInstagramLoggedIn) colors.successBorder else colors.border,
+                                    RoundedCornerShape(12.dp)
                                 )
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (isInstagramLoggedIn) colors.success.copy(alpha = 0.16f) else colors.surface)
+                            ) {
+                                Icon(
+                                    imageVector = if (isInstagramLoggedIn) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
+                                    contentDescription = null,
+                                    tint = if (isInstagramLoggedIn) colors.successText else colors.textSecondary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isInstagramLoggedIn)
+                                        stringResource(R.string.status_connected)
+                                    else
+                                        stringResource(R.string.status_not_connected),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (isInstagramLoggedIn) colors.successText else colors.textPrimary
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = if (isInstagramLoggedIn)
+                                        stringResource(R.string.status_connected_desc)
+                                    else
+                                        stringResource(R.string.status_not_connected_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.textSecondary
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            if (isInstagramLoggedIn) {
+                                OutlinedButton(
+                                    onClick = {
+                                        viewModel.logoutInstagram()
+                                        Toast.makeText(context, context.getString(R.string.toast_logged_out), Toast.LENGTH_SHORT).show()
+                                    },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, colors.borderStrong),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textSecondary)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.btn_disconnect),
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { showLoginDialog = true },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, colors.primaryBorder),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = colors.primarySoft,
+                                        contentColor = colors.primaryText
+                                    )
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.btn_connect_instagram),
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Section 4: App Language
+                SettingsSectionHeader(title = stringResource(R.string.settings_language_title))
+                Spacer(modifier = Modifier.height(10.dp))
+                EditorialSettingsCard {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        LanguageOptionRow(
+                            label = stringResource(R.string.lang_french),
+                            selected = preferredLanguage == "fr",
+                            onClick = { viewModel.updateLanguage("fr") }
+                        )
+                        LanguageOptionRow(
+                            label = stringResource(R.string.lang_english),
+                            selected = preferredLanguage == "en",
+                            onClick = { viewModel.updateLanguage("en") }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Section 5: Feedback & Review
+                SettingsSectionHeader(title = stringResource(R.string.settings_feedback_title))
+                Spacer(modifier = Modifier.height(10.dp))
+                EditorialSettingsCard {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_feedback_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        OutlinedButton(
+                            onClick = { UrlLauncher.openPlayStoreListing(context) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, colors.primaryBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = colors.primarySoft,
+                                contentColor = colors.primaryText
+                            )
                         ) {
                             Icon(
-                                imageVector = if (isInstagramLoggedIn) Icons.Default.LockOpen else Icons.Default.Lock,
+                                imageVector = Icons.Outlined.RateReview,
                                 contentDescription = null,
-                                tint = if (isInstagramLoggedIn) EmeraldLight else TextSecondary,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(18.dp)
                             )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (isInstagramLoggedIn)
-                                    stringResource(R.string.status_connected)
-                                else
-                                    stringResource(R.string.status_not_connected),
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 14.sp,
-                                color = if (isInstagramLoggedIn) EmeraldLight else TextPrimary
+                                text = stringResource(R.string.settings_btn_feedback),
+                                style = MaterialTheme.typography.labelLarge
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Section 6: About
+                SettingsSectionHeader(title = stringResource(R.string.settings_about_title))
+                Spacer(modifier = Modifier.height(10.dp))
+                EditorialSettingsCard {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = stringResource(R.string.settings_about_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        OutlinedButton(
+                            onClick = {
+                                UrlLauncher.openWebUrl(
+                                    context,
+                                    UrlLauncher.buildPrivacyPolicyUrl(language = preferredLanguage)
+                                )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, colors.borderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textSecondary)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.PrivacyTip,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (isInstagramLoggedIn)
-                                    stringResource(R.string.status_connected_desc)
-                                else
-                                    stringResource(R.string.status_not_connected_desc),
-                                fontSize = 12.sp,
-                                color = TextSecondary
+                                text = stringResource(R.string.settings_btn_privacy_policy),
+                                style = MaterialTheme.typography.labelLarge
                             )
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        if (isInstagramLoggedIn) {
-                            OutlinedButton(
-                                onClick = {
-                                    viewModel.logoutInstagram()
-                                    Toast.makeText(context, context.getString(R.string.toast_logged_out), Toast.LENGTH_SHORT).show()
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = TextSecondary)
-                            ) {
-                                Text(stringResource(R.string.btn_disconnect), fontSize = 13.sp)
-                            }
-                        } else {
-                            Button(
-                                onClick = { showLoginDialog = true },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = DarkSurfaceElevated,
-                                    contentColor = NeonVioletLight
-                                ),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
-                            ) {
-                                Text(stringResource(R.string.btn_connect_instagram), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                    }
                 }
+
+                Spacer(modifier = Modifier.height(40.dp))
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Section 2: App Language
-            Text(
-                text = stringResource(R.string.settings_language_title),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = NeonVioletLight
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface)
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (preferredLanguage == "fr") DarkSurfaceElevated else Color.Transparent)
-                            .clickable { viewModel.updateLanguage("fr") }
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = preferredLanguage == "fr",
-                            onClick = { viewModel.updateLanguage("fr") },
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = NeonViolet,
-                                unselectedColor = TextSecondary
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.lang_french),
-                            fontSize = 14.sp,
-                            fontWeight = if (preferredLanguage == "fr") FontWeight.Bold else FontWeight.Normal,
-                            color = TextPrimary
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (preferredLanguage == "en") DarkSurfaceElevated else Color.Transparent)
-                            .clickable { viewModel.updateLanguage("en") }
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = preferredLanguage == "en",
-                            onClick = { viewModel.updateLanguage("en") },
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = NeonViolet,
-                                unselectedColor = TextSecondary
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.lang_english),
-                            fontSize = 14.sp,
-                            fontWeight = if (preferredLanguage == "en") FontWeight.Bold else FontWeight.Normal,
-                            color = TextPrimary
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Section 3: Feedback & Review
-            Text(
-                text = stringResource(R.string.settings_feedback_title),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = NeonVioletLight
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_feedback_desc),
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        lineHeight = 18.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Button(
-                        onClick = { UrlLauncher.openPlayStoreListing(context) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = DarkSurfaceElevated,
-                            contentColor = NeonVioletLight
-                        ),
-                        border = BorderStroke(1.dp, DarkBorder)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.RateReview,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.settings_btn_feedback),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Section 4: About
-            Text(
-                text = stringResource(R.string.settings_about_title),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = NeonVioletLight
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = stringResource(R.string.settings_about_desc),
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        lineHeight = 18.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    OutlinedButton(
-                        onClick = {
-                            UrlLauncher.openWebUrl(
-                                context,
-                                UrlLauncher.buildPrivacyPolicyUrl(language = preferredLanguage)
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, DarkBorder),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TextSecondary)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PrivacyTip,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.settings_btn_privacy_policy),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(40.dp))
         }
+    }
+}
+
+@Composable
+private fun SettingsSectionHeader(title: String) {
+    val colors = ClipMemoTheme.colors
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        color = colors.primaryText
+    )
+}
+
+@Composable
+private fun EditorialSettingsCard(
+    borderColor: Color = ClipMemoTheme.colors.border,
+    content: @Composable () -> Unit
+) {
+    val colors = ClipMemoTheme.colors
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.surface),
+        border = BorderStroke(1.dp, borderColor),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (colors.isDark) 0.dp else 1.dp
+        )
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun ThemeModeSegment(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = ClipMemoTheme.colors
+    Row(
+        modifier = modifier
+            .defaultMinSize(minHeight = 44.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) colors.surface else Color.Transparent)
+            .then(
+                if (selected) Modifier.border(1.dp, colors.primaryBorder, RoundedCornerShape(10.dp))
+                else Modifier
+            )
+            .semantics {
+                role = Role.Tab
+                this.selected = selected
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = colors.primary),
+                onClick = onClick
+            )
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) colors.primaryText else colors.textSecondary,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = if (selected) colors.primaryText else colors.textSecondary,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun LanguageOptionRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = ClipMemoTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) colors.primarySoft else Color.Transparent)
+            .then(
+                if (selected) Modifier.border(1.dp, colors.primaryBorder, RoundedCornerShape(12.dp))
+                else Modifier
+            )
+            .clickable(
+                role = Role.RadioButton,
+                onClick = onClick
+            )
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            colors = RadioButtonDefaults.colors(
+                selectedColor = colors.primary,
+                unselectedColor = colors.textSecondary
+            )
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) colors.primaryText else colors.textPrimary
+        )
     }
 }
 
@@ -429,25 +517,15 @@ fun SettingsScreen(
 private fun ProSettingsCard(
     viewModel: ReelNotesViewModel
 ) {
+    val colors = ClipMemoTheme.colors
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val isPro by viewModel.isPro.collectAsState()
     val offerState by viewModel.offerState.collectAsState()
     val isBillingLoading by viewModel.isBillingLoading.collectAsState()
 
-    val cardBorder = if (isPro) {
-        BorderStroke(1.dp, EmeraldLight.copy(alpha = 0.4f))
-    } else {
-        BorderStroke(1.dp, NeonViolet.copy(alpha = 0.6f))
-    }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .border(cardBorder.width, cardBorder.brush, RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface)
+    EditorialSettingsCard(
+        borderColor = if (isPro) colors.successBorder else colors.primaryBorder
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             if (isPro) {
@@ -455,14 +533,15 @@ private fun ProSettingsCard(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(EmeraldSuccess.copy(alpha = 0.15f))
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.successSoft)
+                            .border(1.dp, colors.successBorder, RoundedCornerShape(12.dp))
                     ) {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = EmeraldLight,
+                            tint = colors.successText,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -472,16 +551,15 @@ private fun ProSettingsCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.settings_pro_active_title),
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = EmeraldLight
+                            color = colors.successText
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = stringResource(R.string.settings_pro_active_desc),
-                            fontSize = 12.sp,
-                            color = TextSecondary,
-                            lineHeight = 16.sp
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary
                         )
                     }
                 }
@@ -501,12 +579,13 @@ private fun ProSettingsCard(
                                 }
                             }
                         },
-                        enabled = !isBillingLoading
+                        enabled = !isBillingLoading,
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.settings_pro_btn_restore),
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.textSecondary
                         )
                     }
                 }
@@ -520,38 +599,38 @@ private fun ProSettingsCard(
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(32.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(NeonViolet.copy(alpha = 0.2f))
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.primarySoft)
+                                .border(1.dp, colors.primaryBorder, RoundedCornerShape(10.dp))
                         ) {
                             Icon(
-                                imageVector = Icons.Default.AutoAwesome,
+                                imageVector = Icons.Outlined.AutoAwesome,
                                 contentDescription = null,
-                                tint = NeonVioletLight,
+                                tint = colors.primaryText,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = stringResource(R.string.settings_pro_title),
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            color = colors.textPrimary
                         )
                     }
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(NeonViolet.copy(alpha = 0.15f))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(colors.primarySoft)
+                            .border(1.dp, colors.primaryBorder, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.settings_pro_badge_lifetime),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = NeonVioletLight,
-                            letterSpacing = 0.5.sp
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.primaryText
                         )
                     }
                 }
@@ -560,9 +639,8 @@ private fun ProSettingsCard(
 
                 Text(
                     text = stringResource(R.string.settings_pro_desc),
-                    fontSize = 13.sp,
-                    color = TextSecondary,
-                    lineHeight = 18.sp
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -581,25 +659,26 @@ private fun ProSettingsCard(
                                     }
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = NeonViolet,
-                                contentColor = Color.White
+                                containerColor = colors.primary,
+                                contentColor = colors.onPrimary
                             ),
                             enabled = activity != null && !isBillingLoading
                         ) {
                             if (isBillingLoading) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(18.dp),
-                                    color = Color.White,
+                                    color = colors.onPrimary,
                                     strokeWidth = 2.dp
                                 )
                             } else {
                                 Text(
                                     text = stringResource(R.string.settings_pro_btn_buy, offer.priceString),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    style = MaterialTheme.typography.labelLarge
                                 )
                             }
                         }
@@ -608,26 +687,27 @@ private fun ProSettingsCard(
                     ProOfferState.Loading -> {
                         Button(
                             onClick = {},
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = DarkSurfaceElevated,
-                                contentColor = TextSecondary,
-                                disabledContainerColor = DarkSurfaceElevated,
-                                disabledContentColor = TextSecondary
+                                containerColor = colors.surfaceElevated,
+                                contentColor = colors.textSecondary,
+                                disabledContainerColor = colors.surfaceElevated,
+                                disabledContentColor = colors.textSecondary
                             ),
                             enabled = false
                         ) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
-                                color = NeonVioletLight,
+                                color = colors.primaryText,
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = stringResource(R.string.settings_pro_btn_loading),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium
+                                style = MaterialTheme.typography.labelLarge
                             )
                         }
                     }
@@ -637,35 +717,35 @@ private fun ProSettingsCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(DarkSurfaceElevated)
-                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                                .padding(12.dp),
+                                .background(colors.surfaceElevated)
+                                .border(1.dp, colors.border, RoundedCornerShape(12.dp))
+                                .padding(14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_pro_unavailable),
-                                fontSize = 12.sp,
-                                color = TextSecondary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
                                 textAlign = TextAlign.Center
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
                             OutlinedButton(
                                 onClick = { viewModel.retryLoadOfferings() },
+                                modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, DarkBorderHover),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonVioletLight)
+                                border = BorderStroke(1.dp, colors.primaryBorder),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primaryText)
                             ) {
                                 Text(
                                     text = stringResource(R.string.settings_pro_btn_retry),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    style = MaterialTheme.typography.labelLarge
                                 )
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -683,21 +763,21 @@ private fun ProSettingsCard(
                                 }
                             }
                         },
-                        enabled = !isBillingLoading
+                        enabled = !isBillingLoading,
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.settings_pro_btn_restore),
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.textSecondary
                         )
                     }
                 }
 
                 Text(
                     text = stringResource(R.string.settings_pro_lifetime_disclaimer),
-                    fontSize = 11.sp,
-                    color = TextPlaceholder,
-                    lineHeight = 14.sp,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textTertiary,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
@@ -714,4 +794,3 @@ private fun Context.findActivity(): Activity? {
     }
     return null
 }
-

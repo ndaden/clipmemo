@@ -11,19 +11,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.danstudios.reelnotes.ui.theme.CyanAccent
-import com.danstudios.reelnotes.ui.theme.NeonViolet
+import com.danstudios.reelnotes.ui.theme.EditorialIndigo
+import com.danstudios.reelnotes.ui.theme.EditorialTealDark
 
 @Composable
 fun AppLogo(
     modifier: Modifier = Modifier,
-    size: Dp = 28.dp
+    size: Dp = 32.dp
 ) {
     Box(
         modifier = modifier
@@ -31,7 +32,7 @@ fun AppLogo(
             .clip(RoundedCornerShape(size * 0.28f))
             .background(
                 Brush.linearGradient(
-                    colors = listOf(NeonViolet, CyanAccent),
+                    colors = listOf(EditorialIndigo, EditorialTealDark),
                     start = Offset(0f, 0f),
                     end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
                 )
@@ -45,20 +46,15 @@ fun AppLogo(
         ) {
             val w = this.size.width
             val h = this.size.height
-            val corner = w * 0.32f
+            val corner = w * 0.30f
 
-            // Document body with folded top-right corner
-            val docPath = Path().apply {
-                moveTo(0f, 0f)
-                lineTo(w - corner, 0f)
-                lineTo(w, corner)
-                lineTo(w, h)
-                lineTo(0f, h)
-                close()
-            }
-            drawPath(docPath, color = Color.White.copy(alpha = 0.25f))
+            // Clean editorial note card silhouette
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.22f),
+                cornerRadius = CornerRadius(w * 0.14f, w * 0.14f)
+            )
 
-            // Folded corner tab
+            // Folded top-right bookmark ribbon
             val tabPath = Path().apply {
                 moveTo(w - corner, 0f)
                 lineTo(w - corner, corner)
@@ -67,15 +63,15 @@ fun AppLogo(
             }
             drawPath(tabPath, color = Color.White.copy(alpha = 0.45f))
 
-            // Play arrow in the center
+            // Play glyph centered inside the note
             val playPath = Path().apply {
-                val cx = w * 0.52f
-                val cy = h * 0.54f
-                val pw = w * 0.28f
-                val ph = h * 0.32f
-                moveTo(cx - pw * 0.45f, cy - ph * 0.5f)
-                lineTo(cx + pw * 0.55f, cy)
-                lineTo(cx - pw * 0.45f, cy + ph * 0.5f)
+                val cx = w * 0.50f
+                val cy = h * 0.53f
+                val pw = w * 0.30f
+                val ph = h * 0.34f
+                moveTo(cx - pw * 0.42f, cy - ph * 0.5f)
+                lineTo(cx + pw * 0.58f, cy)
+                lineTo(cx - pw * 0.42f, cy + ph * 0.5f)
                 close()
             }
             drawPath(playPath, color = Color.White)

@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -17,10 +18,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,16 +30,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.danstudios.reelnotes.R
 import com.danstudios.reelnotes.domain.model.ShoppingItem
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
 import com.danstudios.reelnotes.ui.util.UrlLauncher
 import com.danstudios.reelnotes.ui.viewmodel.ReelNotesViewModel
 
@@ -49,6 +50,7 @@ fun ShoppingListScreen(
     onBack: () -> Unit,
     onOpenNote: (Long) -> Unit
 ) {
+    val colors = ClipMemoTheme.colors
     val context = LocalContext.current
     val items by viewModel.shoppingItems.collectAsState()
     var newItemName by remember { mutableStateOf("") }
@@ -57,33 +59,34 @@ fun ShoppingListScreen(
     val checkedCount = items.count { it.isChecked }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = colors.background,
         topBar = {
             TopAppBar(
                 title = {
                     Column {
                         Text(
                             text = stringResource(R.string.shopping_list_title),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary
                         )
                         if (items.isNotEmpty()) {
                             Text(
                                 text = stringResource(R.string.shopping_items_remaining, uncheckedCount),
-                                fontSize = 12.sp,
-                                color = CyanAccent,
-                                fontWeight = FontWeight.Medium
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.accentText
                             )
                         }
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.size(48.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.btn_back),
-                            tint = TextPrimary
+                            tint = colors.textPrimary
                         )
                     }
                 },
@@ -101,159 +104,171 @@ fun ShoppingListScreen(
                                     text = text,
                                     chooserTitle = context.getString(R.string.shopping_share_list)
                                 )
-                            }
+                            },
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Share,
+                                imageVector = Icons.Outlined.Share,
                                 contentDescription = stringResource(R.string.shopping_share_list),
-                                tint = TextPrimary
+                                tint = colors.textPrimary
                             )
                         }
                     }
                     if (checkedCount > 0) {
-                        TextButton(onClick = { viewModel.clearCheckedShoppingItems() }) {
+                        TextButton(
+                            onClick = { viewModel.clearCheckedShoppingItems() },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) {
                             Icon(
-                                imageVector = Icons.Default.DeleteSweep,
+                                imageVector = Icons.Outlined.DeleteSweep,
                                 contentDescription = null,
-                                tint = ErrorRed,
+                                tint = colors.dangerText,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = stringResource(R.string.shopping_clear_checked),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = ErrorRed
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.dangerText
                             )
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
             )
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter
         ) {
-            // Quick Manual Item Input Row
-            Row(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .widthIn(max = 680.dp)
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp)
             ) {
-                OutlinedTextField(
-                    value = newItemName,
-                    onValueChange = { newItemName = it },
-                    placeholder = {
-                        Text(
-                            text = stringResource(R.string.shopping_add_placeholder),
-                            color = TextPlaceholder,
-                            fontSize = 13.sp
-                        )
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            if (newItemName.isNotBlank()) {
+                // Quick Manual Item Input Row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = newItemName,
+                        onValueChange = { newItemName = it },
+                        placeholder = {
+                            Text(
+                                text = stringResource(R.string.shopping_add_placeholder),
+                                color = colors.textPlaceholder,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (newItemName.isNotBlank()) {
+                                    viewModel.addManualShoppingItem(newItemName)
+                                    newItemName = ""
+                                }
+                            }
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = colors.surface,
+                            unfocusedContainerColor = colors.surface,
+                            focusedBorderColor = colors.primary,
+                            unfocusedBorderColor = colors.border,
+                            focusedTextColor = colors.textPrimary,
+                            unfocusedTextColor = colors.textPrimary,
+                            cursorColor = colors.primary
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    val canAdd = newItemName.isNotBlank()
+                    IconButton(
+                        onClick = {
+                            if (canAdd) {
                                 viewModel.addManualShoppingItem(newItemName)
                                 newItemName = ""
                             }
-                        }
-                    ),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = DarkSurfaceElevated,
-                        unfocusedContainerColor = DarkSurfaceElevated,
-                        focusedBorderColor = NeonViolet,
-                        unfocusedBorderColor = DarkBorder,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
-                    ),
-                    modifier = Modifier.weight(1f)
-                )
-
-                IconButton(
-                    onClick = {
-                        if (newItemName.isNotBlank()) {
-                            viewModel.addManualShoppingItem(newItemName)
-                            newItemName = ""
-                        }
-                    },
-                    enabled = newItemName.isNotBlank(),
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (newItemName.isNotBlank()) NeonViolet else DarkSurfaceElevated)
-                        .border(1.dp, DarkBorder, RoundedCornerShape(14.dp))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null,
-                        tint = if (newItemName.isNotBlank()) Color.White else TextPlaceholder
-                    )
-                }
-            }
-
-            if (items.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(68.dp)
-                                .clip(CircleShape)
-                                .background(DarkSurfaceElevated)
-                                .border(1.dp, DarkBorder, CircleShape)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ShoppingCart,
-                                contentDescription = null,
-                                tint = CyanAccent,
-                                modifier = Modifier.size(30.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.shopping_empty_title),
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.shopping_empty_subtitle),
-                            fontSize = 13.sp,
-                            color = TextSecondary,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 19.sp
+                        },
+                        enabled = canAdd,
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (canAdd) colors.primary else colors.surfaceElevated)
+                            .border(1.dp, if (canAdd) colors.primary else colors.border, RoundedCornerShape(14.dp))
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(R.string.btn_create),
+                            tint = if (canAdd) colors.onPrimary else colors.textPlaceholder
                         )
                     }
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = 8.dp, bottom = 40.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(items, key = { it.id }) { item ->
-                        ShoppingItemRow(
-                            item = item,
-                            onToggle = { viewModel.toggleShoppingItemChecked(item.id, !item.isChecked) },
-                            onDelete = { viewModel.deleteShoppingItem(item.id) },
-                            onOpenSource = item.sourceNoteId?.let { noteId -> { onOpenNote(noteId) } }
-                        )
+
+                if (items.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(72.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.accentSoft)
+                                    .border(1.dp, colors.accentBorder, CircleShape)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.ShoppingCart,
+                                    contentDescription = null,
+                                    tint = colors.accentText,
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(18.dp))
+                            Text(
+                                text = stringResource(R.string.shopping_empty_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = colors.textPrimary,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.shopping_empty_subtitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(top = 8.dp, bottom = 40.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(items, key = { it.id }) { item ->
+                            ShoppingItemRow(
+                                item = item,
+                                onToggle = { isChecked -> viewModel.toggleShoppingItemChecked(item.id, isChecked) },
+                                onDelete = { viewModel.deleteShoppingItem(item.id) },
+                                onOpenSource = item.sourceNoteId?.let { noteId -> { onOpenNote(noteId) } }
+                            )
+                        }
                     }
                 }
             }
@@ -264,49 +279,57 @@ fun ShoppingListScreen(
 @Composable
 private fun ShoppingItemRow(
     item: ShoppingItem,
-    onToggle: () -> Unit,
+    onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit,
     onOpenSource: (() -> Unit)?
 ) {
+    val colors = ClipMemoTheme.colors
     val borderColor by animateColorAsState(
-        targetValue = if (item.isChecked) EmeraldSuccess.copy(alpha = 0.45f) else DarkBorder,
-        animationSpec = tween(durationMillis = 200),
+        targetValue = if (item.isChecked) colors.successBorder else colors.border,
+        animationSpec = tween(durationMillis = 180),
         label = "shopBorder"
     )
     val bgColor by animateColorAsState(
-        targetValue = if (item.isChecked) EmeraldSuccess.copy(alpha = 0.07f) else DarkSurface,
-        animationSpec = tween(durationMillis = 200),
+        targetValue = if (item.isChecked) colors.successSoft else colors.surface,
+        animationSpec = tween(durationMillis = 180),
         label = "shopBg"
     )
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 52.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(bgColor)
             .border(1.dp, borderColor, RoundedCornerShape(14.dp))
-            .clickable(
+            .toggleable(
+                value = item.isChecked,
+                role = Role.Checkbox,
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onToggle
+                indication = ripple(color = colors.success),
+                onValueChange = onToggle
             )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(24.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .background(if (item.isChecked) EmeraldSuccess else DarkSurfaceElevated)
-                .border(1.dp, if (item.isChecked) EmeraldSuccess else DarkBorder, RoundedCornerShape(7.dp))
+                .size(22.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(if (item.isChecked) colors.success else colors.background)
+                .border(
+                    1.5.dp,
+                    if (item.isChecked) colors.success else colors.borderStrong,
+                    RoundedCornerShape(6.dp)
+                )
         ) {
             if (item.isChecked) {
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(14.dp)
                 )
             }
         }
@@ -316,21 +339,24 @@ private fun ShoppingItemRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.name,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
                 textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None,
-                color = if (item.isChecked) TextTertiary else TextPrimary
+                color = if (item.isChecked) colors.textTertiary else colors.textPrimary
             )
             if (!item.sourceNoteTitle.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = item.sourceNoteTitle,
-                    fontSize = 11.sp,
-                    color = NeonVioletLight,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.primaryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = if (onOpenSource != null) {
-                        Modifier.clickable { onOpenSource() }
+                        Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .clickable(role = Role.Button, onClick = onOpenSource)
+                            .padding(vertical = 2.dp)
                     } else {
                         Modifier
                     }
@@ -343,28 +369,33 @@ private fun ShoppingItemRow(
             Spacer(modifier = Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(CyanAccent.copy(alpha = 0.12f))
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (item.isChecked) colors.surfaceElevated else colors.accentSoft)
+                    .border(
+                        1.dp,
+                        if (item.isChecked) colors.border else colors.accentBorder,
+                        RoundedCornerShape(8.dp)
+                    )
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = quantity,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = CyanAccent
+                    color = if (item.isChecked) colors.textTertiary else colors.accentText
                 )
             }
         }
 
         IconButton(
             onClick = onDelete,
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier.size(48.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.Delete,
+                imageVector = Icons.Outlined.Delete,
                 contentDescription = stringResource(R.string.content_desc_delete),
-                tint = TextTertiary,
-                modifier = Modifier.size(16.dp)
+                tint = colors.textTertiary,
+                modifier = Modifier.size(18.dp)
             )
         }
     }
@@ -372,7 +403,7 @@ private fun ShoppingItemRow(
 
 private fun buildShoppingShareText(title: String, items: List<ShoppingItem>): String {
     val sb = StringBuilder()
-    sb.append("🛒 ").append(title).append(" (ClipMemo)\n\n")
+    sb.append(title).append(" (ClipMemo)\n\n")
     for (item in items) {
         val mark = if (item.isChecked) "[x]" else "[ ]"
         val qty = listOfNotNull(item.amount, item.unit).filter { it.isNotBlank() }.joinToString(" ")

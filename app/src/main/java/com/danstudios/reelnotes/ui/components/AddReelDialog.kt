@@ -8,9 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,10 +21,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.danstudios.reelnotes.R
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
 
 @Composable
 fun AddReelDialog(
@@ -32,6 +31,7 @@ fun AddReelDialog(
     onSubmit: (url: String, manualCaption: String?) -> Unit,
     initialUrl: String = ""
 ) {
+    val colors = ClipMemoTheme.colors
     var urlInput by remember(initialUrl) { mutableStateOf(initialUrl) }
     var captionInput by remember { mutableStateOf("") }
     val clipboardManager = LocalClipboardManager.current
@@ -42,34 +42,34 @@ fun AddReelDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(dismissOnClickOutside = !hasDraftContent),
-        containerColor = DarkSurface,
+        containerColor = colors.surface,
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier
             .imePadding()
-            .border(1.dp, DarkBorder, RoundedCornerShape(24.dp)),
+            .border(1.dp, colors.border, RoundedCornerShape(24.dp)),
         title = {
             withLocalized {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(38.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(NeonViolet.copy(alpha = 0.15f))
+                            .background(colors.primarySoft)
+                            .border(1.dp, colors.primaryBorder, RoundedCornerShape(10.dp))
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Link,
+                            imageVector = Icons.Outlined.Link,
                             contentDescription = null,
-                            tint = NeonVioletLight,
+                            tint = colors.primaryText,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = stringResource(R.string.add_reel_title),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.textPrimary
                     )
                 }
             }
@@ -83,8 +83,8 @@ fun AddReelDialog(
                 ) {
                     Text(
                         text = stringResource(R.string.add_reel_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -92,61 +92,73 @@ fun AddReelDialog(
                     OutlinedTextField(
                         value = urlInput,
                         onValueChange = { urlInput = it },
-                        label = { Text(stringResource(R.string.url_field_label), color = TextSecondary) },
-                        placeholder = { Text(stringResource(R.string.url_field_placeholder), color = TextPlaceholder) },
+                        label = { Text(stringResource(R.string.url_field_label), color = colors.textSecondary) },
+                        placeholder = { Text(stringResource(R.string.url_field_placeholder), color = colors.textPlaceholder) },
                         singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            focusedBorderColor = NeonViolet,
-                            unfocusedBorderColor = DarkBorder,
-                            focusedContainerColor = DarkSurfaceElevated,
-                            unfocusedContainerColor = DarkSurfaceElevated
+                            focusedTextColor = colors.textPrimary,
+                            unfocusedTextColor = colors.textPrimary,
+                            focusedBorderColor = colors.primary,
+                            unfocusedBorderColor = colors.border,
+                            focusedContainerColor = colors.background,
+                            unfocusedContainerColor = colors.background,
+                            cursorColor = colors.primary
                         ),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
                         trailingIcon = {
-                            IconButton(onClick = {
-                                val clipText = clipboardManager.getText()?.text
-                                if (!clipText.isNullOrBlank()) {
-                                    urlInput = clipText
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(R.string.toast_clipboard_empty),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }) {
+                            IconButton(
+                                onClick = {
+                                    val clipText = clipboardManager.getText()?.text
+                                    if (!clipText.isNullOrBlank()) {
+                                        urlInput = clipText
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.toast_clipboard_empty),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                },
+                                modifier = Modifier.size(48.dp)
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Default.ContentPaste,
+                                    imageVector = Icons.Outlined.ContentPaste,
                                     contentDescription = stringResource(R.string.content_desc_paste),
-                                    tint = NeonVioletLight
+                                    tint = colors.primaryText
                                 )
                             }
                         }
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     OutlinedTextField(
                         value = captionInput,
                         onValueChange = { captionInput = it },
-                        label = { Text(stringResource(R.string.caption_field_label), color = TextSecondary) },
+                        label = { Text(stringResource(R.string.caption_field_label), color = colors.textSecondary) },
                         singleLine = false,
-                        maxLines = 3,
+                        maxLines = 4,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            focusedBorderColor = NeonViolet,
-                            unfocusedBorderColor = DarkBorder,
-                            focusedContainerColor = DarkSurfaceElevated,
-                            unfocusedContainerColor = DarkSurfaceElevated
+                            focusedTextColor = colors.textPrimary,
+                            unfocusedTextColor = colors.textPrimary,
+                            focusedBorderColor = colors.primary,
+                            unfocusedBorderColor = colors.border,
+                            focusedContainerColor = colors.background,
+                            unfocusedContainerColor = colors.background,
+                            cursorColor = colors.primary
                         ),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
                         leadingIcon = {
-                            Icon(Icons.Default.Description, contentDescription = null, tint = TextTertiary, modifier = Modifier.size(18.dp))
+                            Icon(
+                                imageVector = Icons.Outlined.Description,
+                                contentDescription = null,
+                                tint = colors.textTertiary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     )
                 }
@@ -164,12 +176,17 @@ fun AddReelDialog(
                         }
                     },
                     enabled = urlInput.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(containerColor = NeonViolet),
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.primary,
+                        contentColor = colors.onPrimary
+                    ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.btn_create_note),
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -178,7 +195,8 @@ fun AddReelDialog(
             withLocalized {
                 TextButton(
                     onClick = onDismiss,
-                    colors = ButtonDefaults.textButtonColors(contentColor = TextSecondary)
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textSecondary)
                 ) {
                     Text(stringResource(R.string.btn_cancel))
                 }

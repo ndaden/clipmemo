@@ -6,8 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,10 +16,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.danstudios.reelnotes.R
 import com.danstudios.reelnotes.domain.model.PlaceItem
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
 
 @Composable
 fun PlacesCardList(
@@ -28,6 +27,7 @@ fun PlacesCardList(
     modifier: Modifier = Modifier
 ) {
     if (places.isEmpty()) return
+    val colors = ClipMemoTheme.colors
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -35,17 +35,16 @@ fun PlacesCardList(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = Icons.Default.LocationOn,
+                imageVector = Icons.Outlined.Place,
                 contentDescription = null,
-                tint = EmeraldLight,
+                tint = colors.successText,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.section_places),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.textPrimary
             )
         }
 
@@ -54,14 +53,15 @@ fun PlacesCardList(
                 ?: listOfNotNull(place.name, place.cityOrArea).filter { it.isNotBlank() }.joinToString(", ")
 
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface)
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = colors.surface),
+                border = BorderStroke(1.dp, colors.border),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = if (colors.isDark) 0.dp else 1.dp
+                )
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -70,34 +70,33 @@ fun PlacesCardList(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = place.name,
-                                fontSize = 15.sp,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                                color = colors.textPrimary
                             )
                             if (!place.cityOrArea.isNullOrBlank()) {
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = place.cityOrArea,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = EmeraldLight
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.successText
                                 )
                             }
                         }
 
                         if (!place.categoryLabel.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.width(8.dp))
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(DarkSurfaceElevated)
-                                    .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
-                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                                    .background(colors.surfaceElevated)
+                                    .border(1.dp, colors.border, RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Text(
                                     text = place.categoryLabel,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = TextSecondary
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textSecondary
                                 )
                             }
                         }
@@ -107,34 +106,34 @@ fun PlacesCardList(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = place.note,
-                            fontSize = 13.sp,
-                            color = TextSecondary,
-                            lineHeight = 18.sp
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
                         )
                     }
 
                     if (mapsQuery.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                         OutlinedButton(
                             onClick = { onOpenInMaps(mapsQuery) },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, EmeraldLight.copy(alpha = 0.45f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, colors.successBorder),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = EmeraldSuccess.copy(alpha = 0.08f),
-                                contentColor = EmeraldLight
+                                containerColor = colors.successSoft,
+                                contentColor = colors.successText
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Map,
+                                imageVector = Icons.Outlined.Explore,
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(18.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.btn_open_google_maps),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.labelLarge
                             )
                         }
                     }

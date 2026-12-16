@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,19 +15,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,7 +49,7 @@ import com.danstudios.reelnotes.ui.components.NoteCard
 import com.danstudios.reelnotes.ui.components.OnboardingDialog
 import com.danstudios.reelnotes.ui.components.ProcessingOverlay
 import com.danstudios.reelnotes.ui.components.rememberLocalizedDialogProviders
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
 import com.danstudios.reelnotes.ui.util.UrlLauncher
 import com.danstudios.reelnotes.ui.viewmodel.ReelNotesViewModel
 import com.danstudios.reelnotes.ui.viewmodel.UiErrorMessage
@@ -59,6 +62,7 @@ fun NotesListScreen(
     onSettingsClick: () -> Unit,
     onShoppingListClick: (() -> Unit)? = null
 ) {
+    val colors = ClipMemoTheme.colors
     val context = LocalContext.current
     val notes by viewModel.filteredNotes.collectAsState()
     val allNotes by viewModel.allNotes.collectAsState()
@@ -86,7 +90,6 @@ fun NotesListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val uncheckedShoppingCount = remember(shoppingItems) { shoppingItems.count { !it.isChecked } }
 
-    // Calculate category counts from all notes
     val totalNotesCount = allNotes.size
     val categoryCounts: Map<NoteCategory?, Int> = remember(allNotes) {
         val map = mutableMapOf<NoteCategory?, Int>()
@@ -118,7 +121,6 @@ fun NotesListScreen(
         }
     }
 
-    // Undo Delete Snackbar listener
     LaunchedEffect(Unit) {
         viewModel.recentlyDeletedNoteEvent.collectLatest {
             val res = snackbarHostState.showSnackbar(
@@ -133,20 +135,22 @@ fun NotesListScreen(
     }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = colors.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter
         ) {
             Column(
                 modifier = Modifier
+                    .widthIn(max = 680.dp)
                     .fillMaxSize()
                     .statusBarsPadding()
             ) {
-                // Sleek Header with Modern Logo + Quick Shopping List Cart Button with Badge
+                // Editorial Top Bar: Brand Identity + Shopping List Pill (>= 48dp touch target)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -155,51 +159,70 @@ fun NotesListScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AppLogo(size = 28.dp)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextPrimary,
-                            letterSpacing = (-0.5).sp
-                        )
+                        AppLogo(size = 34.dp)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = colors.textPrimary
+                            )
+                            if (totalNotesCount > 0) {
+                                Text(
+                                    text = if (totalNotesCount == 1) {
+                                        stringResource(R.string.home_notes_count_singular, totalNotesCount)
+                                    } else {
+                                        stringResource(R.string.home_notes_count, totalNotesCount)
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textTertiary
+                                )
+                            }
+                        }
                     }
 
                     if (onShoppingListClick != null) {
+                        val hasActiveItems = uncheckedShoppingCount > 0
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(DarkSurfaceElevated)
+                                .background(if (hasActiveItems) colors.accentSoft else colors.surface)
                                 .border(
                                     1.dp,
-                                    if (uncheckedShoppingCount > 0) CyanAccent.copy(alpha = 0.5f) else DarkBorder,
+                                    if (hasActiveItems) colors.accentBorder else colors.border,
                                     RoundedCornerShape(14.dp)
                                 )
-                                .clickable { onShoppingListClick() }
-                                .padding(horizontal = 12.dp, vertical = 7.dp)
+                                .clickable(
+                                    role = Role.Button,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = ripple(color = colors.accent),
+                                    onClick = onShoppingListClick
+                                )
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.ShoppingCart,
+                                imageVector = Icons.Outlined.ShoppingCart,
                                 contentDescription = stringResource(R.string.shopping_list_title),
-                                tint = if (uncheckedShoppingCount > 0) CyanAccent else TextSecondary,
-                                modifier = Modifier.size(18.dp)
+                                tint = if (hasActiveItems) colors.accentText else colors.textSecondary,
+                                modifier = Modifier.size(20.dp)
                             )
-                            if (uncheckedShoppingCount > 0) {
+                            if (hasActiveItems) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "$uncheckedShoppingCount",
-                                    fontSize = 12.sp,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = CyanAccent
+                                    color = colors.accentText
                                 )
                             }
                         }
                     }
                 }
 
-                // Modern Rounded Search Pill
+                // Editorial Search Field
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -211,50 +234,54 @@ fun NotesListScreen(
                         placeholder = {
                             Text(
                                 text = stringResource(R.string.search_placeholder),
-                                color = TextPlaceholder,
-                                fontSize = 14.sp
+                                color = colors.textPlaceholder,
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = null,
-                                tint = NeonVioletLight,
+                                tint = colors.primaryText,
                                 modifier = Modifier.size(20.dp)
                             )
                         },
                         trailingIcon = {
                             if (searchQuery.isNotBlank()) {
-                                IconButton(onClick = { viewModel.setSearchQuery("") }) {
+                                IconButton(
+                                    onClick = { viewModel.setSearchQuery("") },
+                                    modifier = Modifier.size(48.dp)
+                                ) {
                                     Icon(
                                         imageVector = Icons.Default.Clear,
                                         contentDescription = stringResource(R.string.btn_close),
-                                        tint = TextSecondary,
+                                        tint = colors.textSecondary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(24.dp),
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
+                        shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = DarkSurfaceElevated,
-                            unfocusedContainerColor = DarkSurfaceElevated,
-                            focusedBorderColor = NeonViolet,
-                            unfocusedBorderColor = DarkBorder,
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            cursorColor = NeonVioletLight
+                            focusedContainerColor = colors.surface,
+                            unfocusedContainerColor = colors.surface,
+                            focusedBorderColor = colors.primary,
+                            unfocusedBorderColor = colors.border,
+                            focusedTextColor = colors.textPrimary,
+                            unfocusedTextColor = colors.textPrimary,
+                            cursorColor = colors.primary
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .defaultMinSize(minHeight = 56.dp)
+                            .defaultMinSize(minHeight = 52.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-                // Category filter row with counts
+                // Category filter row with vector icons & counts
                 CategoryChipRow(
                     selectedCategory = selectedCategory,
                     onlyFavorites = onlyFavorites,
@@ -264,81 +291,124 @@ fun NotesListScreen(
                     totalNotesCount = totalNotesCount
                 )
 
-                // Custom Collections Row (shown once user has notes or collections)
+                // Custom Collections / Notebooks Row
                 if (totalNotesCount > 0 || collections.isNotEmpty()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(horizontal = 16.dp, vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         collections.forEach { col ->
                             val isSelected = selectedCollectionId == col.id
                             val colCount = noteCollectionCrossRefs.count { it.collectionId == col.id }
-                            Row(
+                            Box(
+                                contentAlignment = Alignment.Center,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(if (isSelected) CyanAccent.copy(alpha = 0.2f) else DarkSurface)
-                                    .border(
-                                        1.dp,
-                                        if (isSelected) CyanAccent else DarkBorder,
-                                        RoundedCornerShape(16.dp)
+                                    .defaultMinSize(minHeight = 44.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable(
+                                        role = Role.Tab,
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = ripple(color = colors.accent),
+                                        onClick = {
+                                            viewModel.setSelectedCollection(if (isSelected) null else col.id)
+                                        }
                                     )
-                                    .clickable {
-                                        viewModel.setSelectedCollection(if (isSelected) null else col.id)
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    .padding(vertical = 3.dp)
                             ) {
-                                Text(text = col.emoji, fontSize = 12.sp)
-                                Text(
-                                    text = col.name,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) CyanAccent else TextSecondary
-                                )
-                                if (colCount > 0) {
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (isSelected) colors.accentSoft else colors.surface)
+                                        .border(
+                                            1.dp,
+                                            if (isSelected) colors.accentBorder else colors.border,
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    if (col.emoji == "📁" || col.emoji.isBlank()) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Folder,
+                                            contentDescription = null,
+                                            tint = if (isSelected) colors.accentText else colors.textSecondary,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    } else {
+                                        Text(text = col.emoji, fontSize = 12.sp)
+                                    }
                                     Text(
-                                        text = "$colCount",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) CyanAccent else TextTertiary
+                                        text = col.name,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isSelected) colors.accentText else colors.textSecondary
                                     )
+                                    if (colCount > 0) {
+                                        Text(
+                                            text = "$colCount",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isSelected) colors.accentText else colors.textTertiary
+                                        )
+                                    }
                                 }
                             }
                         }
 
-                        // "+ Carnet" quick create pill
+                        // "+ Carnet / + Collection" action pill with vector folder icon
                         Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(DarkSurfaceElevated)
-                                .border(1.dp, DarkBorder, RoundedCornerShape(16.dp))
-                                .clickable { showCreateCollectionDialog = true }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .defaultMinSize(minHeight = 44.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(
+                                    role = Role.Button,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = ripple(color = colors.primary),
+                                    onClick = { showCreateCollectionDialog = true }
+                                )
+                                .padding(vertical = 3.dp)
                         ) {
-                            Text(
-                                text = stringResource(R.string.btn_new_collection),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = NeonVioletLight
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(colors.surfaceElevated)
+                                    .border(1.dp, colors.border, RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CreateNewFolder,
+                                    contentDescription = null,
+                                    tint = colors.primaryText,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.btn_new_collection).removePrefix("+").trim(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.primaryText
+                                )
+                            }
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Notes list or modern empty state
+                // Feed or Editorial Empty State
                 if (notes.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = 32.dp)
-                            .padding(bottom = 160.dp),
+                            .padding(bottom = 148.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(
@@ -348,25 +418,25 @@ fun NotesListScreen(
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
-                                    .size(68.dp)
+                                    .size(72.dp)
                                     .clip(CircleShape)
-                                    .background(DarkSurfaceElevated)
-                                    .border(1.dp, DarkBorder, CircleShape)
+                                    .background(colors.primarySoft)
+                                    .border(1.dp, colors.primaryBorder, CircleShape)
                             ) {
                                 val icon = when {
                                     onlyFavorites -> Icons.Outlined.StarOutline
                                     searchQuery.isNotBlank() -> Icons.Default.Search
-                                    else -> Icons.Default.Description
+                                    else -> Icons.Outlined.Description
                                 }
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = null,
-                                    tint = NeonVioletLight,
+                                    tint = colors.primaryText,
                                     modifier = Modifier.size(30.dp)
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(18.dp))
+                            Spacer(modifier = Modifier.height(20.dp))
 
                             Text(
                                 text = when {
@@ -375,9 +445,8 @@ fun NotesListScreen(
                                     selectedCategory != null || selectedCollectionId != null -> stringResource(R.string.empty_category_title)
                                     else -> stringResource(R.string.empty_notes_title)
                                 },
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = colors.textPrimary,
                                 textAlign = TextAlign.Center
                             )
 
@@ -389,23 +458,23 @@ fun NotesListScreen(
                                     searchQuery.isNotBlank() -> stringResource(R.string.empty_search_subtitle)
                                     else -> stringResource(R.string.empty_notes_subtitle)
                                 },
-                                fontSize = 13.sp,
-                                color = TextSecondary,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 19.sp
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary,
+                                textAlign = TextAlign.Center
                             )
 
                             if (!onlyFavorites && searchQuery.isBlank() && selectedCategory == null && selectedCollectionId == null) {
-                                Spacer(modifier = Modifier.height(20.dp))
+                                Spacer(modifier = Modifier.height(24.dp))
                                 Button(
                                     onClick = {
                                         addDialogInitialUrl = ""
                                         showAddDialog = true
                                     },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                                     shape = RoundedCornerShape(14.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = NeonViolet,
-                                        contentColor = Color.White
+                                        containerColor = colors.primary,
+                                        contentColor = colors.onPrimary
                                     )
                                 ) {
                                     Icon(
@@ -416,14 +485,12 @@ fun NotesListScreen(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = stringResource(R.string.empty_notes_cta),
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 14.sp
+                                        style = MaterialTheme.typography.labelLarge
                                     )
                                 }
 
                                 Spacer(modifier = Modifier.height(10.dp))
 
-                                // 1-Tap Direct Sample Reel Processing (instant "Wow" effect)
                                 OutlinedButton(
                                     onClick = {
                                         viewModel.processSharedUrl(
@@ -431,10 +498,12 @@ fun NotesListScreen(
                                             context = context
                                         )
                                     },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                                     shape = RoundedCornerShape(14.dp),
-                                    border = BorderStroke(1.dp, NeonViolet.copy(alpha = 0.5f)),
+                                    border = BorderStroke(1.dp, colors.primaryBorder),
                                     colors = ButtonDefaults.outlinedButtonColors(
-                                        contentColor = NeonVioletLight
+                                        containerColor = colors.surface,
+                                        contentColor = colors.primaryText
                                     )
                                 ) {
                                     Icon(
@@ -445,8 +514,7 @@ fun NotesListScreen(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = stringResource(R.string.empty_notes_try_sample),
-                                        fontWeight = FontWeight.Medium,
-                                        fontSize = 13.sp
+                                        style = MaterialTheme.typography.labelLarge
                                     )
                                 }
                             }
@@ -461,7 +529,7 @@ fun NotesListScreen(
                             top = 8.dp,
                             bottom = 160.dp
                         ),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         items(notes, key = { it.id }) { note ->
                             NoteCard(
@@ -474,7 +542,7 @@ fun NotesListScreen(
                 }
             }
 
-            // Bottom Layout: SnackbarHost + FloatingBottomBar + Adaptive Banner Ad
+            // Bottom Floating Dock + SnackbarHost + Adaptive Banner Ad
             val selectedTab = if (onlyFavorites) BottomBarTab.FAVORITES else BottomBarTab.NOTES
             Column(
                 modifier = Modifier
@@ -486,15 +554,17 @@ fun NotesListScreen(
                 SnackbarHost(
                     hostState = snackbarHostState,
                     modifier = Modifier
+                        .widthIn(max = 640.dp)
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
                 ) { data ->
                     Snackbar(
                         snackbarData = data,
-                        containerColor = DarkSurfaceElevated,
-                        contentColor = TextPrimary,
-                        actionColor = NeonVioletLight,
-                        shape = RoundedCornerShape(14.dp)
+                        containerColor = colors.surface,
+                        contentColor = colors.textPrimary,
+                        actionColor = colors.primaryText,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.border(1.dp, colors.borderStrong, RoundedCornerShape(14.dp))
                     )
                 }
 
@@ -519,7 +589,7 @@ fun NotesListScreen(
                         addDialogInitialUrl = ""
                         showAddDialog = true
                     },
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding(bottom = 6.dp)
                 )
 
                 if (AdPlacementPolicy.shouldShowHomeBanner(totalNotesCount, isPro)) {
@@ -557,15 +627,15 @@ fun NotesListScreen(
     restrictedReelInput?.takeIf { !showInstagramLoginDialog }?.let { blockedInput ->
         AlertDialog(
             onDismissRequest = { viewModel.dismissRestrictedReel() },
-            containerColor = DarkSurface,
+            containerColor = colors.surface,
             shape = RoundedCornerShape(24.dp),
-            modifier = Modifier.border(1.dp, DarkBorder, RoundedCornerShape(24.dp)),
+            modifier = Modifier.border(1.dp, colors.border, RoundedCornerShape(24.dp)),
             title = {
                 withLocalized {
                     Text(
                         text = stringResource(R.string.restricted_reel_title),
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.textPrimary
                     )
                 }
             },
@@ -573,7 +643,8 @@ fun NotesListScreen(
                 withLocalized {
                     Text(
                         text = stringResource(R.string.restricted_reel_message),
-                        color = TextSecondary
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary
                     )
                 }
             },
@@ -584,7 +655,10 @@ fun NotesListScreen(
                             pendingRetryAfterLogin = true
                             showInstagramLoginDialog = true
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonViolet),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary
+                        ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(stringResource(R.string.restricted_reel_btn_login))
@@ -599,7 +673,7 @@ fun NotesListScreen(
                             viewModel.dismissRestrictedReel()
                             showAddDialog = true
                         },
-                        colors = ButtonDefaults.textButtonColors(contentColor = NeonVioletLight)
+                        colors = ButtonDefaults.textButtonColors(contentColor = colors.primaryText)
                     ) {
                         Text(stringResource(R.string.restricted_reel_btn_paste))
                     }
@@ -608,7 +682,6 @@ fun NotesListScreen(
         )
     }
 
-    // 1-Tap Sample Reel right from Onboarding too!
     if (showOnboarding) {
         OnboardingDialog(
             onDismiss = { viewModel.dismissOnboarding() },

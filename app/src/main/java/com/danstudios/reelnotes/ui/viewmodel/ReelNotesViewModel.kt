@@ -68,6 +68,9 @@ class ReelNotesViewModel(
     private val _preferredLanguage = MutableStateFlow(preferences.preferredLanguage)
     val preferredLanguage: StateFlow<String> = _preferredLanguage.asStateFlow()
 
+    private val _themeMode = MutableStateFlow(preferences.themeMode)
+    val themeMode: StateFlow<String> = _themeMode.asStateFlow()
+
     private val _isInstagramLoggedIn = MutableStateFlow(InstagramSessionManager.isLoggedIn())
     val isInstagramLoggedIn: StateFlow<Boolean> = _isInstagramLoggedIn.asStateFlow()
 
@@ -175,6 +178,11 @@ class ReelNotesViewModel(
     fun updateLanguage(lang: String) {
         preferences.preferredLanguage = lang
         _preferredLanguage.value = lang
+    }
+
+    fun updateThemeMode(mode: String) {
+        preferences.themeMode = mode
+        _themeMode.value = mode
     }
 
     fun dismissOnboarding() {

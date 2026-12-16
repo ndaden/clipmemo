@@ -48,6 +48,12 @@ open class PreferencesManager(context: Context? = null) {
             prefs?.edit()?.putBoolean(KEY_IS_PRO, value)?.apply()
         }
 
+    open var themeMode: String
+        get() = prefs?.getString(KEY_THEME_MODE, "system") ?: "system"
+        set(value) {
+            prefs?.edit()?.putString(KEY_THEME_MODE, value)?.apply()
+        }
+
     companion object {
         private const val PREFS_NAME = "reelnotes_prefs"
         private const val KEY_PREFERRED_LANGUAGE = "preferred_language"
@@ -56,5 +62,6 @@ open class PreferencesManager(context: Context? = null) {
         private const val KEY_NOTES_CREATED_SINCE_LAST_AD = "notes_created_since_last_ad"
         private const val KEY_LAST_INTERSTITIAL_SHOWN_AT_MS = "last_interstitial_shown_at_ms"
         private const val KEY_IS_PRO = "is_pro"
+        private const val KEY_THEME_MODE = "theme_mode"
     }
 }

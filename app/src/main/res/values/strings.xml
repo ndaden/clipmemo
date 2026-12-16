@@ -230,4 +230,19 @@
     <string name="btn_manage_collections">Classer dans un carnet</string>
     <string name="dialog_assign_collections_title">Classer cette fiche</string>
     <string name="dialog_no_collections_yet">Créez votre premier carnet pour organiser vos fiches par thème ou projet.</string>
+
+    <!-- Theme & Editorial Redesign -->
+    <string name="settings_theme_title">Apparence</string>
+    <string name="settings_theme_desc">Choisissez un thème clair éditorial, sombre, ou synchronisé avec Android.</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="home_notes_count">%1$d fiches enregistrées</string>
+    <string name="home_notes_count_singular">%1$d fiche enregistrée</string>
+    <string name="card_personal_note_badge">Note perso</string>
+    <string name="places_count_format">%1$d lieux</string>
+    <string name="places_count_singular">%1$d lieu</string>
+    <string name="content_desc_more_actions">Plus d\'actions</string>
+    <string name="content_desc_decrease_servings">Diminuer les portions</string>
+    <string name="content_desc_increase_servings">Augmenter les portions</string>
 </resources>

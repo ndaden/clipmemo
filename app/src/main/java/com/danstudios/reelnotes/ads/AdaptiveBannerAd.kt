@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -17,11 +18,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.danstudios.reelnotes.ui.theme.DarkBackground
-import com.danstudios.reelnotes.ui.theme.DarkBorder
-import com.danstudios.reelnotes.ui.theme.TextPlaceholder
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -35,17 +33,22 @@ fun AdaptiveBannerAd(
         return
     }
 
+    val colors = ClipMemoTheme.colors
     val isInPreview = LocalInspectionMode.current
     if (isInPreview) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .height(50.dp)
-                .background(DarkBackground)
-                .border(0.5.dp, DarkBorder),
+                .background(colors.background)
+                .border(0.5.dp, colors.border),
             contentAlignment = Alignment.Center
         ) {
-            Text("AdMob Adaptive Banner", color = TextPlaceholder, fontSize = 12.sp)
+            Text(
+                text = "AdMob Adaptive Banner",
+                color = colors.textPlaceholder,
+                style = MaterialTheme.typography.labelMedium
+            )
         }
         return
     }
@@ -71,8 +74,8 @@ fun AdaptiveBannerAd(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(DarkBackground)
-            .border(0.5.dp, DarkBorder)
+            .background(colors.background)
+            .border(0.5.dp, colors.border)
             .padding(vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {

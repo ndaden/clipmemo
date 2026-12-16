@@ -8,22 +8,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.danstudios.reelnotes.R
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
 
 @Composable
 fun OnboardingDialog(
@@ -31,36 +28,23 @@ fun OnboardingDialog(
     onTrySampleReel: () -> Unit,
     onConnectInstagram: () -> Unit
 ) {
+    val colors = ClipMemoTheme.colors
     val withLocalized = rememberLocalizedDialogProviders()
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DarkSurface,
+        containerColor = colors.surface,
         shape = RoundedCornerShape(24.dp),
-        modifier = Modifier.border(1.dp, DarkBorder, RoundedCornerShape(24.dp)),
+        modifier = Modifier.border(1.dp, colors.border, RoundedCornerShape(24.dp)),
         title = {
             withLocalized {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(NeonViolet.copy(alpha = 0.15f))
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = NeonVioletLight,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
+                    AppLogo(size = 38.dp)
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = stringResource(R.string.onboarding_title),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.textPrimary
                     )
                 }
             }
@@ -71,13 +55,12 @@ fun OnboardingDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.onboarding_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
-                        lineHeight = 20.sp
+                        color = colors.textSecondary
                     )
 
                     // Feature 1: Share & Capture
@@ -85,22 +68,23 @@ fun OnboardingDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(DarkSurfaceElevated)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(16.dp))
-                            .padding(12.dp),
+                            .background(colors.background)
+                            .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+                            .padding(14.dp),
                         verticalAlignment = Alignment.Top
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(38.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(CyanAccent.copy(alpha = 0.15f))
+                                .background(colors.accentSoft)
+                                .border(1.dp, colors.accentBorder, RoundedCornerShape(10.dp))
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Share,
+                                imageVector = Icons.Outlined.Share,
                                 contentDescription = null,
-                                tint = CyanAccent,
+                                tint = colors.accentText,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -108,16 +92,14 @@ fun OnboardingDialog(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.onboarding_step_share_title),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TextPrimary
+                                style = MaterialTheme.typography.titleSmall,
+                                color = colors.textPrimary
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = stringResource(R.string.onboarding_step_share_desc),
-                                fontSize = 12.sp,
-                                color = TextSecondary,
-                                lineHeight = 16.sp
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary
                             )
                         }
                     }
@@ -127,22 +109,23 @@ fun OnboardingDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(DarkSurfaceElevated)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(16.dp))
-                            .padding(12.dp),
+                            .background(colors.background)
+                            .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+                            .padding(14.dp),
                         verticalAlignment = Alignment.Top
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(38.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(NeonViolet.copy(alpha = 0.15f))
+                                .background(colors.primarySoft)
+                                .border(1.dp, colors.primaryBorder, RoundedCornerShape(10.dp))
                         ) {
                             Icon(
-                                imageVector = Icons.Default.LockOpen,
+                                imageVector = Icons.Outlined.LockOpen,
                                 contentDescription = null,
-                                tint = NeonVioletLight,
+                                tint = colors.primaryText,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -150,16 +133,14 @@ fun OnboardingDialog(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.onboarding_step_insta_title),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TextPrimary
+                                style = MaterialTheme.typography.titleSmall,
+                                color = colors.textPrimary
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = stringResource(R.string.onboarding_step_insta_desc),
-                                fontSize = 12.sp,
-                                color = TextSecondary,
-                                lineHeight = 16.sp
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary
                             )
                         }
                     }
@@ -170,26 +151,36 @@ fun OnboardingDialog(
             withLocalized {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
                         onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonViolet),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary
+                        ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.onboarding_btn_start),
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
                     OutlinedButton(
                         onClick = onTrySampleReel,
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, NeonViolet.copy(alpha = 0.6f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonVioletLight),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp),
+                        border = BorderStroke(1.dp, colors.primaryBorder),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = colors.primarySoft,
+                            contentColor = colors.primaryText
+                        ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(
@@ -200,18 +191,20 @@ fun OnboardingDialog(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.onboarding_btn_try_sample),
-                            fontWeight = FontWeight.SemiBold
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
 
                     TextButton(
                         onClick = onConnectInstagram,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.textButtonColors(contentColor = NeonVioletLight)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 44.dp),
+                        colors = ButtonDefaults.textButtonColors(contentColor = colors.textSecondary)
                     ) {
                         Text(
                             text = stringResource(R.string.onboarding_btn_connect_insta),
-                            fontWeight = FontWeight.Medium
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
                 }

@@ -9,15 +9,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.*
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -25,14 +26,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.danstudios.reelnotes.R
 import com.danstudios.reelnotes.domain.model.IngredientItem
-import com.danstudios.reelnotes.ui.theme.*
+import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
 
 @Composable
 fun RecipeChecklist(
@@ -44,181 +46,184 @@ fun RecipeChecklist(
     onAddToShoppingList: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val colors = ClipMemoTheme.colors
     val totalCount = ingredients.size
     val checkedCount = ingredients.count { it.isChecked }
+    val allChecked = checkedCount == totalCount && totalCount > 0
     val progress = if (totalCount > 0) checkedCount.toFloat() / totalCount.toFloat() else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = tween(durationMillis = 250),
         label = "recipeProgress"
     )
 
-    Column(
-        modifier = modifier.fillMaxWidth()
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.surface),
+        border = BorderStroke(1.dp, colors.border),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (colors.isDark) 0.dp else 1.dp
+        )
     ) {
-        // Section Header with count
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
         ) {
-            Text(
-                text = stringResource(R.string.section_ingredients),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-
-            Text(
-                text = stringResource(R.string.items_checked_format, checkedCount, totalCount),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (checkedCount == totalCount && totalCount > 0) EmeraldSuccess else CyanAccent
-            )
-        }
-
-        // Dynamic Portion Scaler Row
-        if (onServingsChange != null) {
-            Spacer(modifier = Modifier.height(10.dp))
+            // Section Header with count badge
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(DarkSurface)
-                    .border(1.dp, DarkBorder, RoundedCornerShape(14.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.section_ingredients),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.textPrimary
+                )
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (allChecked) colors.successSoft else colors.accentSoft)
+                        .border(
+                            1.dp,
+                            if (allChecked) colors.successBorder else colors.accentBorder,
+                            RoundedCornerShape(10.dp)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
                     Text(
-                        text = if (currentServings <= 1)
-                            stringResource(R.string.portion_singular, currentServings)
-                        else
-                            stringResource(R.string.portion_plural, currentServings),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = CyanAccent
+                        text = stringResource(R.string.items_checked_format, checkedCount, totalCount),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (allChecked) colors.successText else colors.accentText
                     )
-                    if (currentServings != baseServings) {
-                        Spacer(modifier = Modifier.width(10.dp))
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Slim Progress Bar
+            LinearProgressIndicator(
+                progress = { animatedProgress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(999.dp)),
+                color = colors.success,
+                trackColor = colors.surfaceElevated,
+                gapSize = 0.dp,
+                drawStopIndicator = {}
+            )
+
+            // Dynamic Portion Scaler Row (48dp touch targets)
+            if (onServingsChange != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(colors.surfaceElevated)
+                        .border(1.dp, colors.border, RoundedCornerShape(14.dp))
+                        .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Outlined.Group,
+                            contentDescription = null,
+                            tint = colors.accentText,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.portions_reset),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = NeonVioletLight,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable { onServingsChange(baseServings) }
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                            text = if (currentServings <= 1)
+                                stringResource(R.string.portion_singular, currentServings)
+                            else
+                                stringResource(R.string.portion_plural, currentServings),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary
+                        )
+                        if (currentServings != baseServings) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.portions_reset),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.primaryText,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable(
+                                        role = Role.Button,
+                                        onClick = { onServingsChange(baseServings) }
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        PortionStepButton(
+                            icon = Icons.Default.Remove,
+                            contentDescription = stringResource(R.string.content_desc_decrease_servings),
+                            enabled = currentServings > 1,
+                            onClick = { onServingsChange((currentServings - 1).coerceAtLeast(1)) }
+                        )
+                        PortionStepButton(
+                            icon = Icons.Default.Add,
+                            contentDescription = stringResource(R.string.content_desc_increase_servings),
+                            enabled = currentServings < 24,
+                            onClick = { onServingsChange((currentServings + 1).coerceAtMost(24)) }
                         )
                     }
                 }
+            }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    PortionStepButton(
-                        icon = Icons.Default.Remove,
-                        enabled = currentServings > 1,
-                        onClick = { onServingsChange((currentServings - 1).coerceAtLeast(1)) }
-                    )
-                    PortionStepButton(
-                        icon = Icons.Default.Add,
-                        enabled = currentServings < 24,
-                        onClick = { onServingsChange((currentServings + 1).coerceAtMost(24)) }
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Checklist Items
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ingredients.forEachIndexed { index, item ->
+                    IngredientRow(
+                        item = item,
+                        onToggle = { isChecked -> onToggleIngredient(index, isChecked) }
                     )
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Live Progress Bar Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = stringResource(R.string.recipe_progress),
-                        fontSize = 12.sp,
-                        color = TextSecondary,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = "${(progress * 100).toInt()}%",
-                        fontSize = 12.sp,
-                        color = EmeraldSuccess,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                LinearProgressIndicator(
-                    progress = { animatedProgress },
+            // One-Tap Add Unchecked Ingredients to Shopping List
+            if (onAddToShoppingList != null && totalCount > 0) {
+                Spacer(modifier = Modifier.height(14.dp))
+                OutlinedButton(
+                    onClick = onAddToShoppingList,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(9999.dp)),
-                    color = EmeraldSuccess,
-                    trackColor = DarkSurfaceElevated,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {}
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Checklist Items
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ingredients.forEachIndexed { index, item ->
-                IngredientRow(
-                    item = item,
-                    onClick = { onToggleIngredient(index, !item.isChecked) }
-                )
-            }
-        }
-
-        // One-Tap Add Unchecked Ingredients to Global Shopping List
-        if (onAddToShoppingList != null && totalCount > 0) {
-            Spacer(modifier = Modifier.height(12.dp))
-            OutlinedButton(
-                onClick = onAddToShoppingList,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.5f)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = CyanAccent.copy(alpha = 0.08f),
-                    contentColor = CyanAccent
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ShoppingCart,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.btn_add_to_shopping_list),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+                        .defaultMinSize(minHeight = 48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, colors.accentBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = colors.accentSoft,
+                        contentColor = colors.accentText
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.ShoppingCart,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.btn_add_to_shopping_list),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
         }
     }
@@ -226,71 +231,89 @@ fun RecipeChecklist(
 
 @Composable
 private fun PortionStepButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
+    contentDescription: String,
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val colors = ClipMemoTheme.colors
+    // Full 48x48dp touch target around a crisp 34dp visual stepper circle
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(32.dp)
+            .size(48.dp)
             .clip(CircleShape)
-            .background(if (enabled) DarkSurfaceElevated else DarkSurface)
-            .border(1.dp, if (enabled) DarkBorderHover else DarkBorder, CircleShape)
             .clickable(
                 enabled = enabled,
+                role = Role.Button,
                 interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(color = Color.White),
+                indication = ripple(bounded = true, radius = 20.dp),
                 onClick = onClick
             )
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (enabled) TextPrimary else TextPlaceholder,
-            modifier = Modifier.size(16.dp)
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(if (enabled) colors.surface else Color.Transparent)
+                .border(1.dp, if (enabled) colors.borderStrong else colors.border, CircleShape)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = if (enabled) colors.textPrimary else colors.textPlaceholder.copy(alpha = 0.5f),
+                modifier = Modifier.size(16.dp)
+            )
+        }
     }
 }
 
 @Composable
 private fun IngredientRow(
     item: IngredientItem,
-    onClick: () -> Unit
+    onToggle: (Boolean) -> Unit
 ) {
+    val colors = ClipMemoTheme.colors
     val borderColor by animateColorAsState(
-        targetValue = if (item.isChecked) EmeraldSuccess.copy(alpha = 0.5f) else DarkBorder,
-        animationSpec = tween(durationMillis = 200),
+        targetValue = if (item.isChecked) colors.successBorder else colors.border,
+        animationSpec = tween(durationMillis = 180),
         label = "ingBorder"
     )
     val bgColor by animateColorAsState(
-        targetValue = if (item.isChecked) EmeraldSuccess.copy(alpha = 0.08f) else DarkSurface,
-        animationSpec = tween(durationMillis = 200),
+        targetValue = if (item.isChecked) colors.successSoft else colors.background,
+        animationSpec = tween(durationMillis = 180),
         label = "ingBg"
     )
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(bgColor)
             .border(1.dp, borderColor, RoundedCornerShape(12.dp))
-            .clickable(
+            .toggleable(
+                value = item.isChecked,
+                role = Role.Checkbox,
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
+                indication = ripple(color = colors.success),
+                onValueChange = onToggle
             )
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Custom Checkbox
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(22.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(if (item.isChecked) EmeraldSuccess else DarkSurfaceElevated)
-                .border(1.dp, if (item.isChecked) EmeraldSuccess else DarkBorder, RoundedCornerShape(6.dp))
+                .background(if (item.isChecked) colors.success else colors.surface)
+                .border(
+                    1.5.dp,
+                    if (item.isChecked) colors.success else colors.borderStrong,
+                    RoundedCornerShape(6.dp)
+                )
         ) {
             if (item.isChecked) {
                 Icon(
@@ -302,32 +325,36 @@ private fun IngredientRow(
             }
         }
 
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
-        // Ingredient Name
         Text(
             text = item.name,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None,
-            color = if (item.isChecked) TextTertiary else TextPrimary,
+            color = if (item.isChecked) colors.textTertiary else colors.textPrimary,
             modifier = Modifier.weight(1f)
         )
 
-        // Quantity Badge (Amount + Unit)
         val quantity = listOfNotNull(item.amount, item.unit).filter { it.isNotBlank() }.joinToString(" ")
         if (quantity.isNotBlank()) {
+            Spacer(modifier = Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(CyanAccent.copy(alpha = 0.12f))
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (item.isChecked) colors.surfaceElevated else colors.accentSoft)
+                    .border(
+                        1.dp,
+                        if (item.isChecked) colors.border else colors.accentBorder,
+                        RoundedCornerShape(8.dp)
+                    )
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = quantity,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = CyanAccent
+                    color = if (item.isChecked) colors.textTertiary else colors.accentText
                 )
             }
         }
