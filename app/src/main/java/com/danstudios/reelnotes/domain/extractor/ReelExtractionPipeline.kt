@@ -44,18 +44,24 @@ object ReelExtractionPipeline {
         context: Context? = null,
         onStageUpdate: ((ProcessingStage) -> Unit)? = null
     ): ReelNote {
-        val reelInfo = UrlParser.extractReelInfo(sharedInput)
+        val initialReelInfo = UrlParser.extractReelInfo(sharedInput)
             ?: throw ReelExtractionException(
                 ExtractionErrorType.INVALID_URL,
                 "No valid Instagram Reel link found in input."
             )
 
+        // 1. Fetch metadata & media stream (resolve /share/... redirect URLs first when applicable)
+        onStageUpdate?.invoke(ProcessingStage.FETCHING)
+        val reelInfo = if (initialReelInfo.isShareLink) {
+            InstagramMetadataFetcher.resolveShareUrl(initialReelInfo.cleanUrl) ?: initialReelInfo
+        } else {
+            initialReelInfo
+        }
+
         val cleanUrl = reelInfo.cleanUrl
         val shortcode = reelInfo.shortcode
         val initialCaption = UrlParser.extractCaptionFromSharedText(sharedInput)
 
-        // 1. Fetch metadata & media stream
-        onStageUpdate?.invoke(ProcessingStage.FETCHING)
         val fetchedMeta = InstagramMetadataFetcher.fetch(shortcode, cleanUrl, context)
 
         // 2. Author resolution (fetched metadata takes precedence, then shared text)

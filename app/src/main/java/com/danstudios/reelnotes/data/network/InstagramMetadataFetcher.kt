@@ -3,6 +3,8 @@ package com.danstudios.reelnotes.data.network
 import android.content.Context
 import android.util.Log
 import com.danstudios.reelnotes.domain.util.CaptionSanitizer
+import com.danstudios.reelnotes.domain.util.ReelUrlInfo
+import com.danstudios.reelnotes.domain.util.UrlParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -53,6 +55,86 @@ object InstagramMetadataFetcher {
         .readTimeout(15, TimeUnit.SECONDS)
         .followRedirects(true)
         .build()
+
+    private val noRedirectClient = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .build()
+
+    /**
+     * Resolves Instagram share redirect URLs (e.g. /share/reel/<token>/, /share/<token>/)
+     * to their canonical /reel/<shortcode>/ URL by inspecting HTTP redirects and canonical meta tags.
+     */
+    suspend fun resolveShareUrl(shareUrl: String, maxRedirects: Int = 5): ReelUrlInfo? =
+        withContext(Dispatchers.IO) {
+            val userAgents = listOf(
+                "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36",
+                "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+            )
+
+            for (ua in userAgents) {
+                var currentUrl: String? = shareUrl
+                for (hop in 0 until maxRedirects) {
+                    val urlToFetch = currentUrl ?: break
+                    try {
+                        val request = Request.Builder()
+                            .url(urlToFetch)
+                            .header("User-Agent", ua)
+                            .header("Accept-Language", "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7")
+                            .build()
+
+                        var resolvedCanonical: ReelUrlInfo? = null
+                        val nextHop: String? = noRedirectClient.newCall(request).execute().use { response ->
+                            if (response.isRedirect) {
+                                val location = response.header("Location")
+                                if (location != null) {
+                                    val resolvedUrl = response.request.url.resolve(location)?.toString() ?: location
+                                    Log.d(TAG, "Share redirect hop ${hop + 1}: $urlToFetch -> $resolvedUrl")
+                                    val parsed = UrlParser.extractReelInfo(resolvedUrl)
+                                    if (parsed != null && !parsed.isShareLink) {
+                                        resolvedCanonical = parsed
+                                        null
+                                    } else {
+                                        resolvedUrl
+                                    }
+                                } else {
+                                    null
+                                }
+                            } else if (response.isSuccessful) {
+                                val html = response.body?.string().orEmpty()
+                                val ogOrCanonical = Regex(
+                                    """(?:property=["']og:url["'][^>]*content=["']([^"']+)["']|content=["']([^"']+)["'][^>]*property=["']og:url["']|rel=["']canonical["'][^>]*href=["']([^"']+)["'])""",
+                                    RegexOption.IGNORE_CASE
+                                ).find(html)
+                                val candidate = ogOrCanonical?.groupValues?.drop(1)?.firstOrNull { it.isNotBlank() }
+                                if (candidate != null) {
+                                    val parsed = UrlParser.extractReelInfo(candidate)
+                                    if (parsed != null && !parsed.isShareLink) {
+                                        Log.d(TAG, "Share URL resolved from HTML meta: $candidate")
+                                        resolvedCanonical = parsed
+                                    }
+                                }
+                                null
+                            } else {
+                                null
+                            }
+                        }
+
+                        if (resolvedCanonical != null) {
+                            return@withContext resolvedCanonical
+                        }
+                        currentUrl = nextHop
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to resolve share URL hop $hop ($urlToFetch): ${e.message}")
+                        break
+                    }
+                }
+            }
+
+            null
+        }
 
     suspend fun fetch(
         shortcode: String,

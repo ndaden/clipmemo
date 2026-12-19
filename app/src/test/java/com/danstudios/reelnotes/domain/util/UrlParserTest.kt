@@ -88,4 +88,54 @@ class UrlParserTest {
         val noAuthorInput = "https://www.instagram.com/reel/DdoSXV8KeM2/"
         assertNull(UrlParser.extractAuthorFromSharedText(noAuthorInput))
     }
+
+    @Test
+    fun `extractReelInfo supports share redirect URLs`() {
+        val shareReel = UrlParser.extractReelInfo("https://www.instagram.com/share/reel/BAL123_xyz/?igsh=abc")
+        assertNotNull(shareReel)
+        assertTrue(shareReel!!.isShareLink)
+        assertEquals("BAL123_xyz", shareReel.shortcode)
+        assertEquals("https://www.instagram.com/share/reel/BAL123_xyz/", shareReel.cleanUrl)
+
+        val shareBare = UrlParser.extractReelInfo("https://www.instagram.com/share/BAKxYz_987")
+        assertNotNull(shareBare)
+        assertTrue(shareBare!!.isShareLink)
+        assertEquals("BAKxYz_987", shareBare.shortcode)
+        assertEquals("https://www.instagram.com/share/BAKxYz_987/", shareBare.cleanUrl)
+
+        val sharePost = UrlParser.extractReelInfo("https://instagram.com/share/p/ABC_def123/")
+        assertNotNull(sharePost)
+        assertTrue(sharePost!!.isShareLink)
+        assertEquals("ABC_def123", sharePost.shortcode)
+        assertEquals("https://www.instagram.com/share/p/ABC_def123/", sharePost.cleanUrl)
+    }
+
+    @Test
+    fun `extractReelInfo supports username-prefixed, tv, mobile subdomain, and scheme-less URLs`() {
+        val userPrefixed = UrlParser.extractReelInfo("https://www.instagram.com/chef_mario/reel/DDh2O36IEyL/?igsh=123")
+        assertNotNull(userPrefixed)
+        assertFalse(userPrefixed!!.isShareLink)
+        assertEquals("DDh2O36IEyL", userPrefixed.shortcode)
+        assertEquals("https://www.instagram.com/reel/DDh2O36IEyL/", userPrefixed.cleanUrl)
+
+        val mobileUrl = UrlParser.extractReelInfo("https://m.instagram.com/reel/DDh2O36IEyL/")
+        assertNotNull(mobileUrl)
+        assertFalse(mobileUrl!!.isShareLink)
+        assertEquals("DDh2O36IEyL", mobileUrl.shortcode)
+
+        val tvUrl = UrlParser.extractReelInfo("https://www.instagram.com/tv/DDh2O36IEyL/")
+        assertNotNull(tvUrl)
+        assertEquals("DDh2O36IEyL", tvUrl?.shortcode)
+
+        val bareUrl = UrlParser.extractReelInfo("Regarde ça: www.instagram.com/share/reel/TOK999/")
+        assertNotNull(bareUrl)
+        assertTrue(bareUrl!!.isShareLink)
+        assertEquals("TOK999", bareUrl.shortcode)
+        assertEquals("Regarde ça:", UrlParser.extractCaptionFromSharedText("Regarde ça: www.instagram.com/share/reel/TOK999/"))
+    }
+
+    @Test
+    fun `extractReelInfo rejects empty share path`() {
+        assertNull(UrlParser.extractReelInfo("https://www.instagram.com/share/"))
+    }
 }
