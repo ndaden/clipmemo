@@ -3,6 +3,9 @@ import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import multipart from "@fastify/multipart";
 import dotenv from "dotenv";
+import path from "node:path";
+import { initAnalyticsDb, recordAnalysisEvent } from "./analytics.js";
+import { registerAdminRoutes } from "./admin.js";
 
 dotenv.config();
 
@@ -10,8 +13,13 @@ const PORT = parseInt(process.env.PORT || "3000", 10);
 const HOST = process.env.HOST || "0.0.0.0";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const APP_SECRET_KEY = process.env.APP_SECRET_KEY || "";
+const ADMIN_USER = process.env.ADMIN_USER || "admin";
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
+const ANALYTICS_DB_PATH = process.env.ANALYTICS_DB_PATH || path.join(process.cwd(), "data", "analytics.db");
 const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash";
+
+initAnalyticsDb(ANALYTICS_DB_PATH);
 
 const server = fastify({
   logger: true,
@@ -37,7 +45,14 @@ await server.register(multipart, {
 // Auth hook: check X-App-Key if APP_SECRET_KEY is configured
 server.addHook("preHandler", async (request, reply) => {
   const pathname = request.url.split("?")[0];
-  if (pathname === "/health" || pathname === "/" || pathname === "/privacy" || pathname === "/app-ads.txt") {
+  if (
+    pathname === "/health" ||
+    pathname === "/" ||
+    pathname === "/privacy" ||
+    pathname === "/app-ads.txt" ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/")
+  ) {
     return;
   }
 
@@ -131,7 +146,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
 
         <section id="sec-en" class="lang-section visible" lang="en">
             <h1>Privacy Policy — ClipMemo</h1>
-            <div class="date">Last updated: December 3, 2026</div>
+            <div class="date">Last updated: December 19, 2026</div>
 
             <p><strong>ClipMemo</strong> (package <code>com.danstudios.clipmemo</code>, published by <strong>DanStudios</strong>) respects your privacy. This policy explains what data is processed when you use the ClipMemo Android application and how it is protected.</p>
 
@@ -147,6 +162,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
                 <li>The app retrieves publicly accessible metadata or media from the Reel URL you explicitly submit.</li>
                 <li>To generate structured notes (ingredients, steps, summaries), the Reel caption and/or temporary audio-video stream are transmitted over encrypted HTTPS (TLS) to ClipMemo's backend proxy (<code>clipmemo.dnabil.ovh</code>), which forwards the request to the <strong>Google Gemini API</strong>.</li>
                 <li><strong>Transient processing only:</strong> Submitted Reel captions, media streams, and generated summaries are processed transiently in memory and are <strong>not stored or archived</strong> on ClipMemo servers once the structured note is returned to your device.</li>
+                <li><strong>Anonymous usage statistics:</strong> To monitor service health and understand feature usage, the backend logs strictly anonymous counters (random installation ID, timestamp, analysis mode, detected category, preferred language, app version, and success/error status). <strong>No Reel URLs, captions, media, or note contents are ever stored.</strong></li>
             </ul>
 
             <h2>3. Optional Instagram WebView Login</h2>
@@ -178,7 +194,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
 
         <section id="sec-fr" class="lang-section" lang="fr">
             <h1>Politique de Confidentialité — ClipMemo</h1>
-            <div class="date">Dernière mise à jour : 3 décembre 2026</div>
+            <div class="date">Dernière mise à jour : 19 décembre 2026</div>
 
             <p>L'application <strong>ClipMemo</strong> (package <code>com.danstudios.clipmemo</code>, éditée par <strong>DanStudios</strong>) respecte la vie privée de ses utilisateurs. Cette politique détaille les données traitées lors de l'utilisation de l'application Android ClipMemo et les garanties mises en place.</p>
 
@@ -194,6 +210,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
                 <li>L'application récupère les métadonnées ou le flux média du Reel soumis afin d'en extraire le contenu utile.</li>
                 <li>Pour générer la fiche structurée (ingrédients, étapes, résumé), la légende et/ou le flux audio-vidéo temporaire sont transmis de manière chiffrée via HTTPS (TLS) à notre serveur relais sécurisé (<code>clipmemo.dnabil.ovh</code>), qui interroge l'API <strong>Google Gemini</strong>.</li>
                 <li><strong>Traitement éphémère uniquement :</strong> Les médias et textes soumis sont traités uniquement en mémoire vive le temps de la génération et ne sont <strong>jamais stockés ni archivés</strong> sur nos serveurs une fois la fiche renvoyée à votre téléphone.</li>
+                <li><strong>Statistiques d'utilisation anonymes :</strong> Afin de suivre le bon fonctionnement du service, notre serveur enregistre uniquement des compteurs anonymes (identifiant d'installation aléatoire, date, mode d'analyse, catégorie détectée, langue, version de l'application et statut succès/erreur). <strong>Aucune URL de Reel, légende, vidéo ou note n'est jamais stockée.</strong></li>
             </ul>
 
             <h2>3. Connexion Instagram Optionnelle (WebView)</h2>
@@ -245,6 +262,12 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
     </script>
 </body>
 </html>`;
+
+// Register admin dashboard & stats API (protected by ADMIN_TOKEN)
+registerAdminRoutes(server, {
+  adminUser: ADMIN_USER,
+  adminToken: ADMIN_TOKEN,
+});
 
 // Public Privacy Policy endpoint
 server.get("/privacy", async (_request, reply) => {
@@ -390,6 +413,8 @@ Extract the information into valid JSON with this exact schema:
 // Text-only summarization
 server.post<{ Body: SummarizeTextBody }>("/api/summarize", async (request, reply) => {
   const { caption, preferredLanguage = "fr" } = request.body || {};
+  const clientId = request.headers["x-client-id"] as string | undefined;
+  const appVersion = request.headers["x-app-version"] as string | undefined;
 
   if (!caption || !caption.trim()) {
     return reply.code(400).send({ error: "Caption is required" });
@@ -412,8 +437,23 @@ Analyze the following Instagram Reel caption / text:
     ];
 
     const structuredData = await callGeminiApi(contents, SYSTEM_PROMPT);
+    recordAnalysisEvent({
+      clientId,
+      mode: "text",
+      language: preferredLanguage,
+      category: structuredData?.category,
+      status: "success",
+      appVersion,
+    });
     return reply.send(structuredData);
   } catch (error: any) {
+    recordAnalysisEvent({
+      clientId,
+      mode: "text",
+      language: preferredLanguage,
+      status: "error",
+      appVersion,
+    });
     server.log.error("Summarize error:", error);
     return reply.code(500).send({
       error: error.message || "Failed to summarize text with Gemini",
@@ -423,6 +463,8 @@ Analyze the following Instagram Reel caption / text:
 
 // Multimodal summarization (accepts JSON or Multipart file)
 server.post("/api/summarize-multimodal", async (request, reply) => {
+  const clientId = request.headers["x-client-id"] as string | undefined;
+  const appVersion = request.headers["x-app-version"] as string | undefined;
   let mediaBase64 = "";
   let mimeType = "video/mp4";
   let captionContext = "";
@@ -482,8 +524,23 @@ IMPORTANT INSTRUCTIONS:
     ];
 
     const structuredData = await callGeminiApi(contents, SYSTEM_PROMPT);
+    recordAnalysisEvent({
+      clientId,
+      mode: "multimodal",
+      language: preferredLanguage,
+      category: structuredData?.category,
+      status: "success",
+      appVersion,
+    });
     return reply.send(structuredData);
   } catch (error: any) {
+    recordAnalysisEvent({
+      clientId,
+      mode: "multimodal",
+      language: preferredLanguage,
+      status: "error",
+      appVersion,
+    });
     server.log.error("Multimodal summarize error:", error);
     return reply.code(500).send({
       error: error.message || "Failed to summarize media with Gemini",

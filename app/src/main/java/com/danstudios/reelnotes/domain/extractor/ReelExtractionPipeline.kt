@@ -104,6 +104,7 @@ object ReelExtractionPipeline {
         )
 
         var aiResult: GeminiAiOutput? = null
+        val clientId = com.danstudios.reelnotes.data.local.PreferencesManager(context).getOrCreateAnonymousClientId()
 
         // 3. Multimodal analysis via backend proxy (watching and listening to the video / audio stream)
         if (fetchedMeta.mediaBytes != null && fetchedMeta.mediaMimeType != null) {
@@ -112,14 +113,19 @@ object ReelExtractionPipeline {
                 mediaBytes = fetchedMeta.mediaBytes,
                 mimeType = fetchedMeta.mediaMimeType,
                 captionContext = combinedCaption,
-                preferredLanguage = preferredLanguage
+                preferredLanguage = preferredLanguage,
+                clientId = clientId
             )
         }
 
         // 4. Text-only fallback via backend proxy if multimodal wasn't applicable or failed
         if (aiResult == null && combinedCaption.isNotBlank()) {
             onStageUpdate?.invoke(ProcessingStage.ANALYZING_TEXT)
-            aiResult = GeminiSummarizer.summarize(combinedCaption, preferredLanguage)
+            aiResult = GeminiSummarizer.summarize(
+                caption = combinedCaption,
+                preferredLanguage = preferredLanguage,
+                clientId = clientId
+            )
         }
 
         val isFrench = preferredLanguage.startsWith("fr", ignoreCase = true)

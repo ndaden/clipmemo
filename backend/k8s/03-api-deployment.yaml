@@ -7,6 +7,8 @@ metadata:
     app: clipmemo-api
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: clipmemo-api
@@ -15,6 +17,8 @@ spec:
       labels:
         app: clipmemo-api
     spec:
+      securityContext:
+        fsGroup: 1000
       imagePullSecrets:
         - name: ghcr-pull-secret
       containers:
@@ -51,6 +55,23 @@ spec:
                 secretKeyRef:
                   name: clipmemo-secrets
                   key: APP_SECRET_KEY
+            - name: ANALYTICS_DB_PATH
+              value: "/app/data/analytics.db"
+            - name: ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: clipmemo-secrets
+                  key: ADMIN_USER
+                  optional: true
+            - name: ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: clipmemo-secrets
+                  key: ADMIN_TOKEN
+                  optional: true
+          volumeMounts:
+            - name: analytics-data
+              mountPath: /app/data
           resources:
             requests:
               cpu: "50m"
@@ -70,3 +91,7 @@ spec:
               port: 3000
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: analytics-data
+          persistentVolumeClaim:
+            claimName: clipmemo-analytics-pvc

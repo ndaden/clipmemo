@@ -1,6 +1,6 @@
 # Politique de Confidentialité / Privacy Policy — ClipMemo
 
-*Dernière mise à jour / Last updated : 3 décembre 2026*  
+*Dernière mise à jour / Last updated : 19 décembre 2026*  
 *URL publique : https://clipmemo.dnabil.ovh/privacy*
 
 ---
@@ -18,6 +18,7 @@ Lorsque vous partagez ou collez volontairement un lien ou une légende de Reel I
 - L'application récupère les métadonnées ou le flux média du Reel soumis afin d'en extraire le contenu utile.
 - Pour générer la fiche structurée (ingrédients, étapes, résumé), la légende et/ou le flux audio-vidéo temporaire sont transmis de manière chiffrée via HTTPS (TLS) à notre serveur relais sécurisé (`clipmemo.dnabil.ovh`), qui interroge l'API **Google Gemini**.
 - **Traitement éphémère uniquement :** Les médias et textes soumis sont traités uniquement en mémoire vive le temps de la génération et ne sont **jamais stockés ni archivés** sur nos serveurs une fois la fiche renvoyée à votre téléphone.
+- **Statistiques d'utilisation anonymes :** Afin de suivre le bon fonctionnement du service, notre serveur enregistre uniquement des compteurs anonymes (identifiant d'installation aléatoire, date, mode d'analyse, catégorie détectée, langue, version de l'application et statut succès/erreur). **Aucune URL de Reel, légende, vidéo ou note n'est jamais stockée.**
 
 ### 3. Connexion Instagram Optionnelle (WebView)
 ClipMemo propose une connexion facultative via le composant système Android WebView uniquement pour vous permettre d'analyser sur votre appareil des Reels soumis à une restriction d'âge ou d'accès. Vos identifiants sont saisis directement sur `instagram.com` et ne sont jamais lus, interceptés ni transmis aux serveurs de DanStudios. Les cookies de session restent stockés localement sur votre appareil et peuvent être effacés à tout moment via le bouton **Se déconnecter** dans les Paramètres.
@@ -57,6 +58,7 @@ When you share or paste an Instagram Reel link or caption into ClipMemo:
 - The app retrieves publicly accessible metadata or media from the Reel URL you explicitly submit.
 - To generate structured notes (ingredients, steps, summaries), the Reel caption and/or temporary audio-video stream are transmitted over encrypted HTTPS (TLS) to ClipMemo's backend proxy (`clipmemo.dnabil.ovh`), which forwards the request to the **Google Gemini API**.
 - **Transient processing only:** Submitted Reel captions, media streams, and generated summaries are processed transiently in memory and are **not stored or archived** on ClipMemo servers once the structured note is returned to your device.
+- **Anonymous usage statistics:** To monitor service health and understand feature usage, the backend logs strictly anonymous counters (random installation ID, timestamp, analysis mode, detected category, preferred language, app version, and success/error status). **No Reel URLs, captions, media, or note contents are ever stored.**
 
 ### 3. Optional Instagram WebView Login
 ClipMemo offers an optional login via the built-in Android system WebView solely so you can access age-restricted or login-gated Instagram Reels on your own device. Your Instagram credentials are entered directly on `instagram.com` and are never read, intercepted, logged, or transmitted to DanStudios servers. Session cookies remain strictly local on your device and can be cleared at any time using the **Log out** button in Settings.

@@ -22,6 +22,9 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 
+# Ensure data directory exists and is writable by non-root node user
+RUN mkdir -p /app/data && chown -R node:node /app/data
+
 # Run as non-root user for container security
 USER node
 

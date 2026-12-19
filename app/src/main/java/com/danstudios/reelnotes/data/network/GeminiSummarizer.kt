@@ -74,7 +74,8 @@ object GeminiSummarizer {
         mediaBytes: ByteArray,
         mimeType: String,
         captionContext: String,
-        preferredLanguage: String = "fr"
+        preferredLanguage: String = "fr",
+        clientId: String? = null
     ): GeminiAiOutput? = withContext(Dispatchers.IO) {
         if (mediaBytes.isEmpty()) return@withContext null
 
@@ -90,10 +91,14 @@ object GeminiSummarizer {
         val requestBuilder = Request.Builder()
             .url(url)
             .header("Content-Type", "application/json")
+            .header("X-App-Version", BuildConfig.VERSION_NAME)
             .post(payload.toString().toRequestBody("application/json".toMediaType()))
 
         if (BuildConfig.BACKEND_APP_KEY.isNotBlank()) {
             requestBuilder.header("X-App-Key", BuildConfig.BACKEND_APP_KEY)
+        }
+        if (!clientId.isNullOrBlank()) {
+            requestBuilder.header("X-Client-Id", clientId)
         }
 
         try {
@@ -114,7 +119,8 @@ object GeminiSummarizer {
 
     suspend fun summarize(
         caption: String,
-        preferredLanguage: String = "fr"
+        preferredLanguage: String = "fr",
+        clientId: String? = null
     ): GeminiAiOutput? = withContext(Dispatchers.IO) {
         if (caption.isBlank()) return@withContext null
 
@@ -127,10 +133,14 @@ object GeminiSummarizer {
         val requestBuilder = Request.Builder()
             .url(url)
             .header("Content-Type", "application/json")
+            .header("X-App-Version", BuildConfig.VERSION_NAME)
             .post(payload.toString().toRequestBody("application/json".toMediaType()))
 
         if (BuildConfig.BACKEND_APP_KEY.isNotBlank()) {
             requestBuilder.header("X-App-Key", BuildConfig.BACKEND_APP_KEY)
+        }
+        if (!clientId.isNullOrBlank()) {
+            requestBuilder.header("X-Client-Id", clientId)
         }
 
         try {

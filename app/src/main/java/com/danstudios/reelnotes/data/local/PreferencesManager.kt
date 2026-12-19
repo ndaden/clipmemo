@@ -54,6 +54,14 @@ open class PreferencesManager(context: Context? = null) {
             prefs?.edit()?.putString(KEY_THEME_MODE, value)?.apply()
         }
 
+    open fun getOrCreateAnonymousClientId(): String {
+        val existing = prefs?.getString(KEY_ANONYMOUS_CLIENT_ID, null)
+        if (!existing.isNullOrBlank()) return existing
+        val generated = java.util.UUID.randomUUID().toString()
+        prefs?.edit()?.putString(KEY_ANONYMOUS_CLIENT_ID, generated)?.apply()
+        return generated
+    }
+
     companion object {
         private const val PREFS_NAME = "reelnotes_prefs"
         private const val KEY_PREFERRED_LANGUAGE = "preferred_language"
@@ -63,5 +71,6 @@ open class PreferencesManager(context: Context? = null) {
         private const val KEY_LAST_INTERSTITIAL_SHOWN_AT_MS = "last_interstitial_shown_at_ms"
         private const val KEY_IS_PRO = "is_pro"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_ANONYMOUS_CLIENT_ID = "anonymous_client_id"
     }
 }

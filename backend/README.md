@@ -65,7 +65,15 @@ EOF
 
 ### Étape 2 : Application des manifestes
 ```bash
+kubectl apply -f k8s/02b-pvc.yaml
 kubectl apply -f k8s/03-api-deployment.yaml
 kubectl apply -f k8s/04-api-service.yaml
 kubectl apply -f k8s/05-ingressroute.yaml
 ```
+
+## 4. Interface d'Administration (`/admin`)
+Une interface d'administration légère et protégée est disponible sur `https://clipmemo.dnabil.ovh/admin`.
+- **Authentification :** HTTP Basic Auth (`ADMIN_USER`, par défaut `admin`, et mot de passe `ADMIN_TOKEN` défini dans le secret k8s `clipmemo-secrets`).
+- **Confidentialité :** Seuls les compteurs anonymes (ID d'installation aléatoire, date, mode, catégorie, langue, version, statut) sont enregistrés dans SQLite (`/app/data/analytics.db` sur le PVC `clipmemo-analytics-pvc`). Aucune URL de Reel ni contenu n'est stocké.
+- **API JSON :** `GET /admin/api/stats?days=30` (supporte aussi `Authorization: Bearer <ADMIN_TOKEN>` ou `X-Admin-Key: <ADMIN_TOKEN>`).
+- Si `ADMIN_TOKEN` n'est pas configuré, `/admin` renvoie `503` (désactivé par sécurité).

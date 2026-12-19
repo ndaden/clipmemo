@@ -73,6 +73,8 @@ jobs:
             --from-literal=APP_SECRET_KEY="${{ secrets.APP_SECRET_KEY }}" \
             --from-literal=GEMINI_MODEL="${{ secrets.GEMINI_MODEL || 'gemini-3.5-flash' }}" \
             --from-literal=GEMINI_FALLBACK_MODEL="${{ secrets.GEMINI_FALLBACK_MODEL || 'gemini-3.8-flash' }}" \
+            --from-literal=ADMIN_USER="${{ secrets.ADMIN_USER || 'admin' }}" \
+            --from-literal=ADMIN_TOKEN="${{ secrets.ADMIN_TOKEN }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Update Deployment Image Version
@@ -82,6 +84,7 @@ jobs:
 
       - name: Deploy resources to Kubernetes
         run: |
+          kubectl apply -f backend/k8s/02b-pvc.yaml
           kubectl apply -f backend/k8s/03-api-deployment.yaml
           kubectl apply -f backend/k8s/04-api-service.yaml
           kubectl apply -f backend/k8s/05-ingressroute.yaml
