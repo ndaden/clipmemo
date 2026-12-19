@@ -5,11 +5,10 @@ import com.danstudios.reelnotes.BuildConfig
 object AdConfig {
     /**
      * Kill-switch global des publicités AdMob.
-     * Maintenu à `false` tant que l'application est en étape de validation de tests fermés
-     * sur Google Play afin d'éviter tout trafic invalide et blocage du compte AdMob.
-     * Passer à `true` uniquement une fois l'application publiée en production ouverte.
+     * Activé (`true`) pour la mise en production ouverte sur Google Play.
+     * Les IDs de test restent utilisés automatiquement en build debug (`BuildConfig.DEBUG`).
      */
-    const val ADS_ENABLED = false
+    const val ADS_ENABLED = true
 
     const val APP_ID = "ca-app-pub-6318635608591557~6617736972"
 

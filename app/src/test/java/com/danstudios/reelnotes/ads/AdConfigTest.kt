@@ -1,15 +1,14 @@
 package com.danstudios.reelnotes.ads
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdConfigTest {
 
     @Test
-    fun testAdsDisabledDuringClosedTesting() {
-        assertFalse("Ads must be disabled during closed testing to prevent invalid traffic", AdConfig.ADS_ENABLED)
+    fun testAdsEnabledForProduction() {
+        assertTrue("Ads must be enabled for production release", AdConfig.ADS_ENABLED)
     }
 
     @Test
