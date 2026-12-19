@@ -121,35 +121,20 @@ class ReelNotesViewModelNavigationTest {
         // Browsing an existing note without creating one should never show an interstitial
         assertTrue(!viewModel.consumeInterstitialOnDetailExit(t0))
 
-        // Note 1 (Grace period): no ad on exit
+        // Note 1: shows ad on exit immediately!
         viewModel.recordNoteCreated()
-        assertTrue(!viewModel.consumeInterstitialOnDetailExit(t0 + 10_000L))
-
-        // Note 2 (Grace period): no ad on exit
-        viewModel.recordNoteCreated()
-        assertTrue(!viewModel.consumeInterstitialOnDetailExit(t0 + 20_000L))
-
-        // Note 3 (3rd note, grace period over): shows ad on exit!
-        val firstAdTime = t0 + 30_000L
-        viewModel.recordNoteCreated()
-        assertTrue(viewModel.consumeInterstitialOnDetailExit(firstAdTime))
+        assertTrue(viewModel.consumeInterstitialOnDetailExit(t0 + 10_000L))
 
         // Exiting detail again (e.g. after viewing an existing note) does not re-trigger ad
-        assertTrue(!viewModel.consumeInterstitialOnDetailExit(firstAdTime + 600_000L))
+        assertTrue(!viewModel.consumeInterstitialOnDetailExit(t0 + 15_000L))
 
-        // Note 4 & Note 5: frequency cap (1 every 3 notes) -> no ad
+        // Note 2: shows ad on exit immediately even with no cooldown elapsed
         viewModel.recordNoteCreated()
-        assertTrue(!viewModel.consumeInterstitialOnDetailExit(firstAdTime + 600_000L))
-        viewModel.recordNoteCreated()
-        assertTrue(!viewModel.consumeInterstitialOnDetailExit(firstAdTime + 700_000L))
+        assertTrue(viewModel.consumeInterstitialOnDetailExit(t0 + 20_000L))
 
-        // Note 6 created only 2 minutes after firstAdTime -> blocked by 5-min cooldown
+        // Note 3: shows ad on exit immediately again
         viewModel.recordNoteCreated()
-        assertTrue(!viewModel.consumeInterstitialOnDetailExit(firstAdTime + 2 * 60_000L))
-
-        // Note 7 created 6 minutes after firstAdTime -> cooldown elapsed and >= 3 notes since last ad -> shows ad!
-        viewModel.recordNoteCreated()
-        assertTrue(viewModel.consumeInterstitialOnDetailExit(firstAdTime + 6 * 60_000L))
+        assertTrue(viewModel.consumeInterstitialOnDetailExit(t0 + 30_000L))
     }
 
     @Test
