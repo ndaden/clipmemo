@@ -37,7 +37,7 @@ await server.register(multipart, {
 // Auth hook: check X-App-Key if APP_SECRET_KEY is configured
 server.addHook("preHandler", async (request, reply) => {
   const pathname = request.url.split("?")[0];
-  if (pathname === "/health" || pathname === "/" || pathname === "/privacy") {
+  if (pathname === "/health" || pathname === "/" || pathname === "/privacy" || pathname === "/app-ads.txt") {
     return;
   }
 
@@ -249,6 +249,12 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
 // Public Privacy Policy endpoint
 server.get("/privacy", async (_request, reply) => {
   return reply.type("text/html; charset=utf-8").send(PRIVACY_POLICY_HTML);
+});
+
+// Public AdMob app-ads.txt endpoint
+const APP_ADS_TXT = "google.com, pub-6318635608591557, DIRECT, f08c47fec0942fa0\n";
+server.get("/app-ads.txt", async (_request, reply) => {
+  return reply.type("text/plain; charset=utf-8").send(APP_ADS_TXT);
 });
 
 // Health check endpoint
