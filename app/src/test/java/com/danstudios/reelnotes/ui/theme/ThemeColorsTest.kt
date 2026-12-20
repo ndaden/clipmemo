@@ -61,11 +61,11 @@ class ThemeColorsTest {
 
     @Test
     fun testThemeModeStorageParsing() {
-        assertEquals(ThemeMode.SYSTEM, ThemeMode.fromStorage(null))
+        assertEquals(ThemeMode.DARK, ThemeMode.fromStorage(null))
         assertEquals(ThemeMode.SYSTEM, ThemeMode.fromStorage("system"))
         assertEquals(ThemeMode.LIGHT, ThemeMode.fromStorage("light"))
         assertEquals(ThemeMode.DARK, ThemeMode.fromStorage("dark"))
-        assertEquals(ThemeMode.SYSTEM, ThemeMode.fromStorage("unknown"))
+        assertEquals(ThemeMode.DARK, ThemeMode.fromStorage("unknown"))
     }
 
     private fun assertContrastAtLeast(fg: Color, bg: Color, minRatio: Double, label: String) {

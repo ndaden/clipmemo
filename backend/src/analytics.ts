@@ -116,6 +116,41 @@ export function sanitizeCategory(raw: unknown): string | null {
   return ALLOWED_CATEGORIES.has(upper) ? upper : "GENERAL";
 }
 
+export const FREE_RECIPE_QUOTA = 5;
+
+const DEVICE_HASH_REGEX = /^[a-f0-9]{16,128}$/i;
+
+export function sanitizeDeviceHash(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim().toLowerCase();
+  return DEVICE_HASH_REGEX.test(trimmed) ? trimmed : null;
+}
+
+export function getDeviceQuotaUsed(rawHash: unknown): number {
+  if (!db) return 0;
+  const deviceHash = sanitizeDeviceHash(rawHash);
+  if (!deviceHash) return 0;
+  const row = db
+    .prepare("SELECT used_count AS count FROM device_quotas WHERE device_hash = ?")
+    .get(deviceHash) as { count: number } | undefined;
+  return Number(row?.count ?? 0);
+}
+
+export function incrementDeviceQuota(rawHash: unknown): number {
+  if (!db) return 0;
+  const deviceHash = sanitizeDeviceHash(rawHash);
+  if (!deviceHash) return 0;
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO device_quotas (device_hash, used_count, updated_at)
+    VALUES (?, 1, ?)
+    ON CONFLICT(device_hash) DO UPDATE SET
+      used_count = used_count + 1,
+      updated_at = excluded.updated_at
+  `).run(deviceHash, now);
+  return getDeviceQuotaUsed(deviceHash);
+}
+
 export function initAnalyticsDb(dbPath: string): DatabaseSync {
   const dir = path.dirname(dbPath);
   fs.mkdirSync(dir, { recursive: true });
@@ -146,6 +181,12 @@ export function initAnalyticsDb(dbPath: string): DatabaseSync {
       category TEXT,
       status TEXT NOT NULL,
       app_version TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS device_quotas (
+      device_hash TEXT PRIMARY KEY,
+      used_count INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
     );
 
     CREATE INDEX IF NOT EXISTS idx_events_created_at ON analysis_events(created_at DESC);

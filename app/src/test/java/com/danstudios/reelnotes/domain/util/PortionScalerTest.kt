@@ -62,4 +62,37 @@ class PortionScalerTest {
         val stepText = UnitConverter.convertFahrenheitInText("Bake at 350°F for 25 minutes")
         assertEquals("Bake at 180°C for 25 minutes", stepText)
     }
+
+    @Test
+    fun `smart culinary rounding avoids awkward decimals like 1_8 egg`() {
+        val base = listOf(
+            IngredientItem(name = "œufs", amount = "2", unit = ""),
+            IngredientItem(name = "ail", amount = "5", unit = "gousses"),
+            IngredientItem(name = "oignon", amount = "1", unit = ""),
+            IngredientItem(name = "farine", amount = "200", unit = "g"),
+            IngredientItem(name = "huile d'olive", amount = "1", unit = "c. à soupe"),
+            IngredientItem(name = "sel", amount = "1", unit = "pincée")
+        )
+
+        // Factor = 3 / 5 = 0.6 -> raw: 1.2 eggs, 3 cloves, 0.6 onion, 120 g flour, 0.6 tbsp oil, pinch unchanged
+        val scaled = PortionScaler.scaleIngredients(base, baseServings = 5, targetServings = 3, useComma = true)
+        assertEquals("1", scaled[0].amount)   // 1.2 eggs -> 1
+        assertEquals("3", scaled[1].amount)   // 3 cloves -> 3
+        assertEquals("½", scaled[2].amount)   // 0.6 onion -> ½
+        assertEquals("120", scaled[3].amount) // 120 g -> 120
+        assertEquals("½", scaled[4].amount)   // 0.6 tbsp -> ½
+        assertEquals("1", scaled[5].amount)   // 1 pinch -> fixed
+
+        // Factor = 9 / 5 = 1.8 -> 1 egg * 1.8 = 1.8 -> 2 eggs (never 1.8!)
+        val eggs = listOf(IngredientItem(name = "oeuf", amount = "1", unit = ""))
+        assertEquals("2", PortionScaler.scaleIngredients(eggs, baseServings = 5, targetServings = 9, useComma = true)[0].amount)
+
+        // Mixed fraction formatting: 1.5 tbsp -> "1 ½"
+        val oil = listOf(IngredientItem(name = "huile", amount = "1", unit = "c. à soupe"))
+        assertEquals("1 ½", PortionScaler.scaleIngredients(oil, baseServings = 2, targetServings = 3, useComma = true)[0].amount)
+
+        // Natural weight rounding: 100g * (4/3) = 133.3g -> 130g
+        val sugar = listOf(IngredientItem(name = "sucre", amount = "100", unit = "g"))
+        assertEquals("130", PortionScaler.scaleIngredients(sugar, baseServings = 3, targetServings = 4, useComma = true)[0].amount)
+    }
 }

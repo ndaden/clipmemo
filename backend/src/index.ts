@@ -4,7 +4,14 @@ import rateLimit from "@fastify/rate-limit";
 import multipart from "@fastify/multipart";
 import dotenv from "dotenv";
 import path from "node:path";
-import { initAnalyticsDb, recordAnalysisEvent } from "./analytics.js";
+import {
+  FREE_RECIPE_QUOTA,
+  getDeviceQuotaUsed,
+  incrementDeviceQuota,
+  initAnalyticsDb,
+  recordAnalysisEvent,
+  sanitizeDeviceHash,
+} from "./analytics.js";
 import { registerAdminRoutes } from "./admin.js";
 
 dotenv.config();
@@ -410,11 +417,37 @@ Extract the information into valid JSON with this exact schema:
 }
 `;
 
+// Device quota check (anti-reinstall via salted SHA-256 ANDROID_ID hash)
+server.get("/api/quota", async (request, reply) => {
+  const deviceHash = sanitizeDeviceHash(request.headers["x-device-hash"]);
+  const usedCount = deviceHash ? getDeviceQuotaUsed(deviceHash) : 0;
+  const remaining = Math.max(0, FREE_RECIPE_QUOTA - usedCount);
+  return reply.send({
+    usedCount,
+    limit: FREE_RECIPE_QUOTA,
+    remaining,
+    quotaExceeded: usedCount >= FREE_RECIPE_QUOTA,
+  });
+});
+
 // Text-only summarization
 server.post<{ Body: SummarizeTextBody }>("/api/summarize", async (request, reply) => {
   const { caption, preferredLanguage = "fr" } = request.body || {};
   const clientId = request.headers["x-client-id"] as string | undefined;
   const appVersion = request.headers["x-app-version"] as string | undefined;
+  const deviceHash = sanitizeDeviceHash(request.headers["x-device-hash"]);
+  const isProActive = request.headers["x-pro-active"] === "true";
+
+  if (!isProActive && deviceHash) {
+    const used = getDeviceQuotaUsed(deviceHash);
+    if (used >= FREE_RECIPE_QUOTA) {
+      return reply.code(402).send({
+        error: "quota_exceeded",
+        usedCount: used,
+        limit: FREE_RECIPE_QUOTA,
+      });
+    }
+  }
 
   if (!caption || !caption.trim()) {
     return reply.code(400).send({ error: "Caption is required" });
@@ -445,6 +478,9 @@ Analyze the following Instagram Reel caption / text:
       status: "success",
       appVersion,
     });
+    if (!isProActive && deviceHash) {
+      incrementDeviceQuota(deviceHash);
+    }
     return reply.send(structuredData);
   } catch (error: any) {
     recordAnalysisEvent({
@@ -465,6 +501,19 @@ Analyze the following Instagram Reel caption / text:
 server.post("/api/summarize-multimodal", async (request, reply) => {
   const clientId = request.headers["x-client-id"] as string | undefined;
   const appVersion = request.headers["x-app-version"] as string | undefined;
+  const deviceHash = sanitizeDeviceHash(request.headers["x-device-hash"]);
+  const isProActive = request.headers["x-pro-active"] === "true";
+
+  if (!isProActive && deviceHash) {
+    const used = getDeviceQuotaUsed(deviceHash);
+    if (used >= FREE_RECIPE_QUOTA) {
+      return reply.code(402).send({
+        error: "quota_exceeded",
+        usedCount: used,
+        limit: FREE_RECIPE_QUOTA,
+      });
+    }
+  }
   let mediaBase64 = "";
   let mimeType = "video/mp4";
   let captionContext = "";
@@ -532,6 +581,9 @@ IMPORTANT INSTRUCTIONS:
       status: "success",
       appVersion,
     });
+    if (!isProActive && deviceHash) {
+      incrementDeviceQuota(deviceHash);
+    }
     return reply.send(structuredData);
   } catch (error: any) {
     recordAnalysisEvent({

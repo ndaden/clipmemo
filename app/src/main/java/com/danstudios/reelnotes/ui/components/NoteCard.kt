@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.EditNote
@@ -51,16 +52,16 @@ fun NoteCard(
 ) {
     val colors = ClipMemoTheme.colors
     val hasThumbnail = !note.thumbnailUrl.isNullOrBlank()
-    val cardShape = RoundedCornerShape(20.dp)
+    val cardShape = RoundedCornerShape(24.dp)
 
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = colors.surface),
-        border = BorderStroke(1.dp, colors.border),
+        border = if (colors.isDark) null else BorderStroke(1.dp, colors.border.copy(alpha = 0.6f)),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = if (colors.isDark) 0.dp else 1.5.dp,
+            defaultElevation = if (colors.isDark) 0.dp else 2.dp,
             pressedElevation = if (colors.isDark) 0.dp else 0.5.dp
         )
     ) {
@@ -93,6 +94,22 @@ fun NoteCard(
                             )
                     )
 
+                    // Soft bottom gradient for clean editorial transition + Reel pill
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp)
+                            .align(Alignment.BottomCenter)
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        Color.Black.copy(alpha = 0.52f)
+                                    )
+                                )
+                            )
+                    )
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -109,6 +126,31 @@ fun NoteCard(
                             isFavorite = note.isFavorite,
                             onToggleFavorite = onToggleFavorite,
                             overImage = true
+                        )
+                    }
+
+                    // Compact Reel indicator pill in bottom-right (keeps food photo unobstructed)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(12.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(colors.primary.copy(alpha = 0.94f))
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.PlayArrow,
+                            contentDescription = null,
+                            tint = colors.onPrimary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = "Reel",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onPrimary
                         )
                     }
                 }
@@ -156,7 +198,7 @@ fun NoteCard(
 
                 Text(
                     text = note.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary,
                     maxLines = 2,
@@ -201,9 +243,16 @@ fun NoteCard(
                             )
                         }
                         servings?.let { raw ->
-                            val template = stringResource(R.string.servings_format, raw)
-                            val text = NoteTextFormatter.formatServings(raw, isFrench) { count ->
-                                template.replace(raw, count)
+                            val numeric = raw.trim().toIntOrNull()
+                            val text = when {
+                                numeric == 1 && isFrench -> "1 personne"
+                                numeric == 1 -> "1 serving"
+                                else -> {
+                                    val template = stringResource(R.string.servings_format, raw)
+                                    NoteTextFormatter.formatServings(raw, isFrench) { count ->
+                                        template.replace(raw, count)
+                                    }
+                                }
                             }
                             if (text.isNotBlank()) {
                                 MetadataPill(

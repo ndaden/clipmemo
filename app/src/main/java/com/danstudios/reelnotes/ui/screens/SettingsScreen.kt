@@ -231,42 +231,41 @@ fun SettingsScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            if (isInstagramLoggedIn) {
-                                OutlinedButton(
-                                    onClick = {
-                                        viewModel.logoutInstagram()
-                                        Toast.makeText(context, context.getString(R.string.toast_logged_out), Toast.LENGTH_SHORT).show()
-                                    },
-                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, colors.borderStrong),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textSecondary)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.btn_disconnect),
-                                        style = MaterialTheme.typography.labelLarge
-                                    )
-                                }
-                            } else {
-                                OutlinedButton(
-                                    onClick = { showLoginDialog = true },
-                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, colors.primaryBorder),
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        containerColor = colors.primarySoft,
-                                        contentColor = colors.primaryText
-                                    )
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.btn_connect_instagram),
-                                        style = MaterialTheme.typography.labelLarge
-                                    )
-                                }
+                        if (isInstagramLoggedIn) {
+                            OutlinedButton(
+                                onClick = {
+                                    viewModel.logoutInstagram()
+                                    Toast.makeText(context, context.getString(R.string.toast_logged_out), Toast.LENGTH_SHORT).show()
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, colors.borderStrong),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textSecondary)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.btn_disconnect),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = { showLoginDialog = true },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, colors.primaryBorder),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = colors.primarySoft,
+                                    contentColor = colors.primaryText
+                                )
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.btn_connect_instagram),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
                             }
                         }
                     }

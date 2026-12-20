@@ -8,7 +8,7 @@ import org.junit.Test
 class UiHelpersTest {
 
     @Test
-    fun `visibleCategories hides zero-count categories when none selected`() {
+    fun `visibleCategories exposes only active cooking categories`() {
         val counts = mapOf<NoteCategory?, Int>(
             NoteCategory.RECIPE to 2,
             NoteCategory.TUTORIAL to 0,
@@ -20,18 +20,17 @@ class UiHelpersTest {
         )
 
         val visible = visibleCategories(counts = counts, selectedCategory = null)
-        assertEquals(listOf(NoteCategory.RECIPE, NoteCategory.WORKOUT), visible)
+        assertEquals(listOf(NoteCategory.RECIPE), visible)
     }
 
     @Test
-    fun `visibleCategories keeps selectedCategory visible even if its count drops to zero`() {
+    fun `visibleCategories keeps selected active category visible even if its count drops to zero`() {
         val counts = mapOf<NoteCategory?, Int>(
-            NoteCategory.RECIPE to 1,
-            NoteCategory.WORKOUT to 0
+            NoteCategory.RECIPE to 0
         )
 
-        val visible = visibleCategories(counts = counts, selectedCategory = NoteCategory.WORKOUT)
-        assertEquals(listOf(NoteCategory.RECIPE, NoteCategory.WORKOUT), visible)
+        val visible = visibleCategories(counts = counts, selectedCategory = NoteCategory.RECIPE)
+        assertEquals(listOf(NoteCategory.RECIPE), visible)
     }
 
     @Test

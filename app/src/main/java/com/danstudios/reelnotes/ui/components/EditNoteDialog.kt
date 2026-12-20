@@ -208,7 +208,7 @@ fun EditNoteDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            NoteCategory.entries.forEach { cat ->
+                            NoteCategory.activeCategories.forEach { cat ->
                                 val selected = category == cat
                                 val style = cat.visualStyle()
                                 Row(

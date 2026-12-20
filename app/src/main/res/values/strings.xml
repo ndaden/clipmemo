@@ -1,13 +1,14 @@
 <resources>
-    <string name="app_name">ClipMemo</string>
+    <string name="app_name">ReelFoody</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_notes">Notes</string>
-    <string name="tab_favorites">Favoris</string>
-    <string name="tab_settings">Paramètres</string>
+    <string name="tab_notes">Recettes</string>
+    <string name="tab_favorites">Carnet</string>
+    <string name="tab_shopping">Courses</string>
+    <string name="tab_settings">Réglages</string>
 
     <!-- Search & Filters -->
-    <string name="search_placeholder">Rechercher une note, recette, astuce...</string>
+    <string name="search_placeholder">Rechercher une recette, ingrédient...</string>
     <string name="category_all">Tout</string>
     <string name="category_recipe">Recettes</string>
     <string name="category_tutorial">Tutoriels</string>
@@ -18,23 +19,23 @@
     <string name="category_general">Autres</string>
 
     <!-- Feed & Empty States -->
-    <string name="empty_notes_title">Aucune note</string>
-    <string name="empty_notes_subtitle">Collez un lien Instagram ou partagez un Reel pour créer votre première fiche.</string>
-    <string name="empty_favorites_title">Aucun favori</string>
-    <string name="empty_favorites_subtitle">Touchez l\'étoile sur une note pour la retrouver rapidement ici.</string>
-    <string name="empty_search_title">Aucun résultat trouvé</string>
-    <string name="empty_search_subtitle">Vérifiez l\'orthographe ou essayez d\'autres mots-clés.</string>
-    <string name="empty_category_title">Aucune note dans cette catégorie</string>
-    <string name="empty_notes_cta">Ajouter un Reel</string>
-    <string name="empty_notes_try_sample">Tester avec un Reel d\'exemple</string>
+    <string name="empty_notes_title">Aucune recette encore</string>
+    <string name="empty_notes_subtitle">Partagez un Reel cuisine depuis Instagram ou collez son lien pour créer votre première fiche recette.</string>
+    <string name="empty_favorites_title">Ton Cookbook est encore vide</string>
+    <string name="empty_favorites_subtitle">Touche l\'étoile sur tes recettes fétiches pour composer ton livre de cuisine personnel.</string>
+    <string name="empty_search_title">Aucune recette trouvée</string>
+    <string name="empty_search_subtitle">Vérifiez l\'orthographe ou essayez un autre plat ou ingrédient.</string>
+    <string name="empty_category_title">Aucune recette dans cette catégorie</string>
+    <string name="empty_notes_cta">Ajouter une recette</string>
+    <string name="empty_notes_try_sample">Tester avec une recette d\'exemple</string>
 
     <!-- Add Reel Dialog -->
-    <string name="add_reel_title">Ajouter un Reel</string>
-    <string name="add_reel_subtitle">Collez le lien Instagram ou partagez directement depuis Instagram.</string>
+    <string name="add_reel_title">Ajouter une recette</string>
+    <string name="add_reel_subtitle">Collez le lien d\'un Reel cuisine ou partagez directement depuis Instagram.</string>
     <string name="url_field_label">Lien du Reel Instagram</string>
     <string name="url_field_placeholder">https://www.instagram.com/reel/...</string>
-    <string name="caption_field_label">Légende ou texte (facultatif)</string>
-    <string name="btn_create_note">Créer la fiche</string>
+    <string name="caption_field_label">Ingrédients ou légende (facultatif)</string>
+    <string name="btn_create_note">Créer la recette</string>
     <string name="btn_cancel">Annuler</string>
     <string name="content_desc_paste">Coller</string>
     <string name="toast_clipboard_empty">Le presse-papier est vide</string>
@@ -59,9 +60,9 @@
     <string name="cook_time_format">Cuisson : %1$s</string>
     <string name="servings_format">%1$s personnes</string>
     <string name="btn_delete">Supprimer</string>
-    <string name="dialog_delete_title">Supprimer cette note ?</string>
-    <string name="dialog_delete_message">Cette action est irréversible et supprimera définitivement cette fiche de votre appareil.</string>
-    <string name="toast_note_copied">Note copiée dans le presse-papier</string>
+    <string name="dialog_delete_title">Supprimer cette recette ?</string>
+    <string name="dialog_delete_message">Cette action est irréversible et supprimera définitivement cette recette de votre carnet.</string>
+    <string name="toast_note_copied">Recette copiée dans le presse-papier</string>
     <string name="content_desc_favorite">Favori</string>
     <string name="content_desc_copy">Copier</string>
     <string name="content_desc_share">Partager</string>
@@ -79,15 +80,15 @@
     <string name="btn_connect_instagram">Se connecter à Instagram</string>
     <string name="btn_disconnect">Se déconnecter</string>
     <string name="settings_language_title">Langue de l\'application</string>
-    <string name="settings_language_desc">Définit la langue de l\'interface et des fiches générées.</string>
+    <string name="settings_language_desc">Définit la langue de l\'interface et des recettes générées.</string>
     <string name="lang_french">Français</string>
     <string name="lang_english">English</string>
-    <string name="settings_about_title">À propos de ClipMemo</string>
-    <string name="app_version">ClipMemo v%1$s</string>
-    <string name="settings_about_desc">Transforme les Reels Instagram en fiches structurées et pratiques.</string>
+    <string name="settings_about_title">À propos de ReelFoody</string>
+    <string name="app_version">ReelFoody v%1$s</string>
+    <string name="settings_about_desc">Transforme vos Reels cuisine Instagram en recettes claires et prêtes à cuisiner.</string>
     <string name="settings_btn_privacy_policy">Politique de confidentialité</string>
     <string name="settings_feedback_title">Retours &amp; Avis</string>
-    <string name="settings_feedback_desc">Vous testez ou utilisez ClipMemo ? Partagez vos retours ou signalez un bug directement sur Google Play.</string>
+    <string name="settings_feedback_desc">Vous testez ou utilisez ReelFoody ? Partagez vos retours ou signalez un bug directement sur Google Play.</string>
     <string name="settings_btn_feedback">Donner un avis sur Google Play</string>
     <string name="toast_login_success">Connexion Instagram réussie</string>
     <string name="toast_logged_out">Déconnexion effectuée</string>
@@ -96,15 +97,15 @@
     <string name="content_desc_show">Afficher</string>
 
     <!-- Pipeline Statuses -->
-    <string name="overlay_title">Création de la fiche</string>
+    <string name="overlay_title">Préparation de la recette</string>
     <string name="status_processing_generic">Traitement en cours...</string>
     <string name="status_fetching">Récupération du Reel Instagram...</string>
-    <string name="status_analyzing_media">L\'IA écoute et analyse la vidéo du Reel...</string>
-    <string name="status_analyzing_text">L\'IA analyse les instructions textuelles...</string>
-    <string name="status_generating">Génération des notes structurées...</string>
+    <string name="status_analyzing_media">L\'IA écoute et analyse la vidéo de la recette...</string>
+    <string name="status_analyzing_text">L\'IA analyse les ingrédients et étapes...</string>
+    <string name="status_generating">Mise en forme de la recette...</string>
     <string name="status_analyzing_offline">Analyse locale hors-ligne...</string>
     <string name="status_processing">Analyse de la vidéo...</string>
-    <string name="status_saving">Enregistrement de la fiche...</string>
+    <string name="status_saving">Enregistrement dans votre carnet...</string>
     <string name="default_processing_error">Erreur lors du traitement du Reel</string>
     <string name="error_reel_url_not_found">Lien Instagram Reel introuvable dans le texte saisi.</string>
     <string name="error_reel_unavailable">Impossible de récupérer ce Reel. Vérifiez le lien ou collez sa légende manuellement.</string>
@@ -114,18 +115,34 @@
     <string name="error_no_browser">Aucun navigateur ou application disponible</string>
     <string name="error_cannot_open_link">Impossible d\'ouvrir le lien</string>
     <string name="error_cannot_share">Impossible d\'ouvrir le menu de partage</string>
-    <string name="share_note_title">Partager la note</string>
+    <string name="share_note_title">Partager la recette</string>
 
     <!-- Onboarding / Welcome Dialog -->
-    <string name="onboarding_title">Bienvenue sur ClipMemo</string>
+    <string name="onboarding_title">Bienvenue sur ReelFoody</string>
     <string name="onboarding_subtitle">Transformez vos Reels Instagram en fiches claires et organisées en un instant.</string>
     <string name="onboarding_step_share_title">Partagez &amp; Capturez</string>
-    <string name="onboarding_step_share_desc">Partagez un Reel Instagram directement vers ClipMemo ou collez son lien. L\'IA extrait automatiquement les étapes, ingrédients ou points clés.</string>
+    <string name="onboarding_step_share_desc">Partagez un Reel cuisine directement vers ReelFoody ou collez son lien. L\'IA extrait automatiquement ingrédients, quantités, étapes et temps de cuisson.</string>
     <string name="onboarding_step_insta_title">Connexion Instagram (Optionnelle)</string>
     <string name="onboarding_step_insta_desc">L\'application fonctionne sans compte. Vous pouvez toutefois connecter votre compte Instagram dans les Paramètres pour analyser les Reels privés ou avec restriction d\'âge.</string>
     <string name="onboarding_btn_start">C\'est parti !</string>
     <string name="onboarding_btn_try_sample">Tester avec un Reel d\'exemple</string>
     <string name="onboarding_btn_connect_insta">Connecter Instagram</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_back">Retour</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_step_counter">%1$d / %2$d</string>
+    <string name="onboarding_bubble1_badge">Moins de scroll, plus de goût</string>
+    <string name="onboarding_bubble1_title">Hey, bienvenue sur ReelFoody !</string>
+    <string name="onboarding_bubble1_desc">Tu ouvres Instagram juste pour une idée repas… et 30 minutes plus tard tu scrolles encore sans rien cuisiner ? Envoie tes Reels cuisine ici et referme l\'app : tes recettes t\'attendent au calme, sans distractions.</string>
+    <string name="onboarding_bubble2_badge">En 1 geste</string>
+    <string name="onboarding_bubble2_title">1 partage = 1 fiche recette prête</string>
+    <string name="onboarding_bubble2_desc">Depuis Instagram, appuie sur Partager → ReelFoody (ou colle le lien). On range automatiquement les ingrédients, les quantités, les étapes et les temps de cuisson.</string>
+    <string name="onboarding_bubble3_badge">Pratique en cuisine</string>
+    <string name="onboarding_bubble3_title">Cuisine les mains libres</string>
+    <string name="onboarding_bubble3_desc">Adapte les portions pour 1, 2, 4 ou 8 personnes en un tap, lance les minuteurs intégrés et envoie ce qu\'il te manque dans ta liste de courses unifiée.</string>
+    <string name="onboarding_bubble4_badge">C\'est à toi</string>
+    <string name="onboarding_bubble4_title">On prépare quoi aujourd\'hui ?</string>
+    <string name="onboarding_bubble4_desc">Teste tout de suite avec notre recette d\'exemple, connecte Instagram (facultatif pour les Reels privés), ou commence directement !</string>
 
     <!-- In-App Updates -->
     <string name="update_ready_message">Une nouvelle mise à jour est prête.</string>
@@ -142,11 +159,11 @@
     <string name="restricted_reel_btn_login">Se connecter</string>
     <string name="restricted_reel_btn_paste">Coller la légende</string>
 
-    <!-- ClipMemo Pro / RevenueCat Billing -->
-    <string name="settings_pro_title">ClipMemo Pro</string>
+    <!-- ReelFoody Pro / RevenueCat Billing -->
+    <string name="settings_pro_title">ReelFoody Pro</string>
     <string name="settings_pro_badge_lifetime">ACHAT UNIQUE</string>
     <string name="settings_pro_desc">Supprimez définitivement toutes les publicités (bannières et interstitiels) et profitez d\'une expérience ultra-fluide.</string>
-    <string name="settings_pro_active_title">ClipMemo Pro Actif</string>
+    <string name="settings_pro_active_title">ReelFoody Pro Actif</string>
     <string name="settings_pro_active_desc">Toutes les publicités ont été définitivement supprimées à vie. Merci pour votre soutien !</string>
     <string name="settings_pro_btn_buy">Supprimer les pubs — %1$s</string>
     <string name="settings_pro_btn_loading">Chargement de l\'offre...</string>
@@ -154,10 +171,21 @@
     <string name="settings_pro_unavailable">Offre indisponible pour le moment sur Google Play.</string>
     <string name="settings_pro_btn_restore">Restaurer mes achats</string>
     <string name="settings_pro_lifetime_disclaimer">Paiement unique valable à vie sur tous vos appareils Android connectés à votre compte Google Play.</string>
-    <string name="toast_purchase_success">Félicitations ! ClipMemo Pro est désormais activé.</string>
+    <string name="toast_purchase_success">Félicitations ! ReelFoody Pro est désormais activé.</string>
     <string name="toast_restore_success">Achats restaurés avec succès !</string>
     <string name="toast_restore_no_purchase">Aucun achat précédent n\'a été trouvé pour ce compte Google Play.</string>
     <string name="toast_billing_error">Une erreur est survenue lors de l\'opération.</string>
+
+    <!-- Bistro Paywall (5 free recipes + lifetime unlock) -->
+    <string name="paywall_badge">5 RECETTES OFFERTES ATTEINTES</string>
+    <string name="paywall_title">Ton carnet décolle !</string>
+    <string name="paywall_subtitle">Tes recettes déjà enregistrées restent accessibles pour toujours. Passe à ReelFoody Pro pour continuer à en ajouter sans limite.</string>
+    <string name="paywall_perk_unlimited">Import de recettes illimité</string>
+    <string name="paywall_perk_no_ads">Zéro publicité, expérience fluide</string>
+    <string name="paywall_perk_lifetime">1 seul paiement à vie, sans abonnement</string>
+    <string name="paywall_cta_with_price">Débloquer à vie — %1$s</string>
+    <string name="paywall_cta_fallback">Débloquer ReelFoody à vie</string>
+    <string name="paywall_later">Plus tard</string>
 
     <!-- Portions & Metric Scaling -->
     <string name="portions_label">Portions</string>
@@ -166,7 +194,7 @@
     <string name="portion_plural">%1$d portions</string>
 
     <!-- Hands-Free Cooking / Workout Mode & Step Timers -->
-    <string name="btn_hands_free_recipe">Mode Cuisine mains libres</string>
+    <string name="btn_hands_free_recipe">Cuisiner</string>
     <string name="btn_hands_free_workout">Démarrer la séance</string>
     <string name="btn_hands_free_steps">Mode Pas-à-pas</string>
     <string name="hands_free_step_progress">Étape %1$d sur %2$d</string>
@@ -196,13 +224,13 @@
 
     <!-- Edit Note, Personal Notes, Duplicate & Undo -->
     <string name="content_desc_edit">Modifier</string>
-    <string name="edit_note_title">Modifier la fiche</string>
+    <string name="edit_note_title">Modifier la recette</string>
     <string name="edit_field_title">Titre</string>
     <string name="edit_field_category">Catégorie</string>
     <string name="edit_field_servings">Portions</string>
     <string name="edit_field_prep_time">Préparation</string>
     <string name="edit_field_cook_time">Cuisson</string>
-    <string name="edit_field_personal_notes">Mes notes personnelles</string>
+    <string name="edit_field_personal_notes">Mes astuces de chef</string>
     <string name="edit_personal_notes_placeholder">Ex : Mettre un peu moins de piment, testé et validé...</string>
     <string name="edit_add_ingredient">+ Ajouter un ingrédient</string>
     <string name="edit_ing_name_hint">Ingrédient</string>
@@ -211,12 +239,12 @@
     <string name="edit_add_step">+ Ajouter une étape</string>
     <string name="edit_step_hint">Instruction de l\'étape</string>
     <string name="btn_save">Enregistrer</string>
-    <string name="section_personal_notes">Mes notes personnelles</string>
-    <string name="btn_add_personal_note">Ajouter une note personnelle</string>
-    <string name="toast_note_updated">Fiche mise à jour</string>
-    <string name="toast_duplicate_opened">Ce Reel était déjà enregistré</string>
+    <string name="section_personal_notes">Mes astuces de chef</string>
+    <string name="btn_add_personal_note">Ajouter une astuce</string>
+    <string name="toast_note_updated">Recette mise à jour</string>
+    <string name="toast_duplicate_opened">Cette recette était déjà enregistrée</string>
     <string name="btn_reanalyze_reel">Ré-analyser avec l\'IA</string>
-    <string name="snackbar_note_deleted">Fiche supprimée</string>
+    <string name="snackbar_note_deleted">Recette supprimée</string>
     <string name="snackbar_undo">Annuler</string>
 
     <!-- Places (Google Maps) & Collections -->
@@ -225,21 +253,21 @@
     <string name="collections_label">Carnets</string>
     <string name="btn_new_collection">+ Carnet</string>
     <string name="dialog_new_collection_title">Nouveau carnet</string>
-    <string name="dialog_new_collection_placeholder">Ex : Dîners express, Voyage Rome...</string>
+    <string name="dialog_new_collection_placeholder">Ex : Dîners express, Pâtes maison...</string>
     <string name="btn_create">Créer</string>
     <string name="btn_manage_collections">Classer dans un carnet</string>
-    <string name="dialog_assign_collections_title">Classer cette fiche</string>
-    <string name="dialog_no_collections_yet">Créez votre premier carnet pour organiser vos fiches par thème ou projet.</string>
+    <string name="dialog_assign_collections_title">Classer cette recette</string>
+    <string name="dialog_no_collections_yet">Créez votre premier carnet pour organiser vos recettes (dîners express, desserts, meal prep...).</string>
 
-    <!-- Theme & Editorial Redesign -->
+    <!-- Theme & Bistro Moderne Redesign -->
     <string name="settings_theme_title">Apparence</string>
-    <string name="settings_theme_desc">Choisissez un thème clair éditorial, sombre, ou synchronisé avec Android.</string>
+    <string name="settings_theme_desc">Choisissez le thème Bistro sombre, clair crème, ou synchronisé avec Android.</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
-    <string name="home_notes_count">%1$d fiches enregistrées</string>
-    <string name="home_notes_count_singular">%1$d fiche enregistrée</string>
-    <string name="card_personal_note_badge">Note perso</string>
+    <string name="home_notes_count">%1$d recettes enregistrées</string>
+    <string name="home_notes_count_singular">%1$d recette enregistrée</string>
+    <string name="card_personal_note_badge">Astuce</string>
     <string name="places_count_format">%1$d lieux</string>
     <string name="places_count_singular">%1$d lieu</string>
     <string name="content_desc_more_actions">Plus d\'actions</string>

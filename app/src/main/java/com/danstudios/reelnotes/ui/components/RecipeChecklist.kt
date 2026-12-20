@@ -59,11 +59,11 @@ fun RecipeChecklist(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = colors.surface),
-        border = BorderStroke(1.dp, colors.border),
+        border = if (colors.isDark) null else BorderStroke(1.dp, colors.border.copy(alpha = 0.6f)),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = if (colors.isDark) 0.dp else 1.dp
+            defaultElevation = if (colors.isDark) 0.dp else 1.5.dp
         )
     ) {
         Column(
@@ -186,15 +186,20 @@ fun RecipeChecklist(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Checklist Items
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            // Checklist Items (clean Bistro menu style with subtle hairline dividers)
+            Column(modifier = Modifier.fillMaxWidth()) {
                 ingredients.forEachIndexed { index, item ->
                     IngredientRow(
                         item = item,
                         onToggle = { isChecked -> onToggleIngredient(index, isChecked) }
                     )
+                    if (index < ingredients.lastIndex) {
+                        HorizontalDivider(
+                            color = colors.border.copy(alpha = 0.5f),
+                            thickness = 1.dp,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
                 }
             }
 
@@ -275,13 +280,8 @@ private fun IngredientRow(
     onToggle: (Boolean) -> Unit
 ) {
     val colors = ClipMemoTheme.colors
-    val borderColor by animateColorAsState(
-        targetValue = if (item.isChecked) colors.successBorder else colors.border,
-        animationSpec = tween(durationMillis = 180),
-        label = "ingBorder"
-    )
     val bgColor by animateColorAsState(
-        targetValue = if (item.isChecked) colors.successSoft else colors.background,
+        targetValue = if (item.isChecked) colors.successSoft.copy(alpha = 0.5f) else Color.Transparent,
         animationSpec = tween(durationMillis = 180),
         label = "ingBg"
     )
@@ -290,9 +290,8 @@ private fun IngredientRow(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
             .toggleable(
                 value = item.isChecked,
                 role = Role.Checkbox,
@@ -300,7 +299,7 @@ private fun IngredientRow(
                 indication = ripple(color = colors.success),
                 onValueChange = onToggle
             )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 6.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -308,7 +307,7 @@ private fun IngredientRow(
             modifier = Modifier
                 .size(22.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(if (item.isChecked) colors.success else colors.surface)
+                .background(if (item.isChecked) colors.success else colors.surfaceElevated)
                 .border(
                     1.5.dp,
                     if (item.isChecked) colors.success else colors.borderStrong,
@@ -338,25 +337,13 @@ private fun IngredientRow(
 
         val quantity = listOfNotNull(item.amount, item.unit).filter { it.isNotBlank() }.joinToString(" ")
         if (quantity.isNotBlank()) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (item.isChecked) colors.surfaceElevated else colors.accentSoft)
-                    .border(
-                        1.dp,
-                        if (item.isChecked) colors.border else colors.accentBorder,
-                        RoundedCornerShape(8.dp)
-                    )
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
-            ) {
-                Text(
-                    text = quantity,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (item.isChecked) colors.textTertiary else colors.accentText
-                )
-            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = quantity,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (item.isChecked) colors.textTertiary else colors.accentText
+            )
         }
     }
 }

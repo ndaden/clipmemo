@@ -5,18 +5,19 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Clean editorial note card silhouette (centered inside adaptive safe zone) -->
+    <!-- Top knob of the chef's cloche in soft cream -->
     <path
-        android:fillColor="#38FFFFFF"
-        android:pathData="M37,30 L58,30 L74,46 L74,73 C74,76.31 71.31,79 68,79 L37,79 C33.69,79 31,76.31 31,73 L31,36 C31,32.69 33.69,30 37,30 Z" />
+        android:fillColor="#FAF3E8"
+        android:pathData="M54,28.5 C57.04,28.5 59.5,30.96 59.5,34 C59.5,37.04 57.04,39.5 54,39.5 C50.96,39.5 48.5,37.04 48.5,34 C48.5,30.96 50.96,28.5 54,28.5 Z" />
 
-    <!-- Folded top-right bookmark corner -->
+    <!-- Serving cloche dome in warm saffron amber with centered Play cutout -->
     <path
-        android:fillColor="#78FFFFFF"
-        android:pathData="M58,30 L58,42 C58,44.21 59.79,46 62,46 L74,46 Z" />
+        android:fillColor="#E89F3C"
+        android:fillType="evenOdd"
+        android:pathData="M28,64 C28,49.64 39.64,38 54,38 C68.36,38 80,49.64 80,64 Z M49.2,48.8 C48.0,48.1 46.5,48.97 46.5,50.36 L46.5,59.64 C46.5,61.03 48.0,61.9 49.2,61.2 L57.5,56.56 C58.7,55.87 58.7,54.13 57.5,53.44 Z" />
 
-    <!-- Crisp Play glyph centered inside the note -->
+    <!-- Minimal serving platter bar in soft cream -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M47,47 L63,56 L47,65 Z" />
+        android:fillColor="#FAF3E8"
+        android:pathData="M25.5,67.5 L82.5,67.5 C83.88,67.5 85,68.62 85,70 C85,71.38 83.88,72.5 82.5,72.5 L25.5,72.5 C24.12,72.5 23,71.38 23,70 C23,68.62 24.12,67.5 25.5,67.5 Z" />
 </vector>

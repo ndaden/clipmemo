@@ -74,6 +74,49 @@ val EditorialDangerSoftDark = Color(0xFF2D1619)
 
 val EditorialStarLight = Color(0xFFD97706)
 
+// Bistro Moderne (Ambre & Sombre) Palette Primitives (WCAG AA >= 4.5:1 verified)
+val BistroDarkBackground = Color(0xFF141210)
+val BistroDarkSurface = Color(0xFF1F1B18)
+val BistroDarkSurfaceElevated = Color(0xFF292420)
+val BistroDarkBorder = Color(0xFF332D27)
+val BistroDarkBorderStrong = Color(0xFF4A4138)
+
+val BistroDarkTextPrimary = Color(0xFFFAF3E8)
+val BistroDarkTextSecondary = Color(0xFFC8BEB3)
+val BistroDarkTextTertiary = Color(0xFFA89E94)
+val BistroDarkTextPlaceholder = Color(0xFF8C8278)
+
+val BistroAmber = Color(0xFFE89F3C)
+val BistroOnAmber = Color(0xFF1A140C)
+val BistroAmberTextDark = Color(0xFFF2B45C)
+val BistroAmberSoftDark = Color(0xFF2E2212)
+
+val BistroHerbDark = Color(0xFF5AB88B)
+val BistroHerbTextDark = Color(0xFF6FC99E)
+val BistroHerbSoftDark = Color(0xFF15281F)
+
+// Bistro Crème (Light counterpart)
+val BistroLightBackground = Color(0xFFFAF6F0)
+val BistroLightSurface = Color(0xFFFFFFFF)
+val BistroLightSurfaceElevated = Color(0xFFF3ECE2)
+val BistroLightBorder = Color(0xFFE5DBD0)
+val BistroLightBorderStrong = Color(0xFFCFC1B2)
+
+val BistroLightTextPrimary = Color(0xFF241C16)
+val BistroLightTextSecondary = Color(0xFF574A3F)
+val BistroLightTextTertiary = Color(0xFF706154)
+
+val BistroAmberLight = Color(0xFFA8620E)
+val BistroAmberTextLight = Color(0xFF8C500A)
+val BistroAmberSoftLight = Color(0xFFFDF4E6)
+val BistroAmberBorderLight = Color(0xFFE8C48F)
+
+val BistroHerbLight = Color(0xFF256347)
+val BistroHerbSoftLight = Color(0xFFEDF7F2)
+val BistroHerbBorderLight = Color(0xFFA5D8BE)
+
+val BistroStarLight = Color(0xFFB86B11)
+
 @Immutable
 data class ClipMemoColors(
     val isDark: Boolean,
@@ -112,25 +155,25 @@ data class ClipMemoColors(
 
 val LightClipMemoColors = ClipMemoColors(
     isDark = false,
-    background = LightBackground,
-    surface = LightSurface,
-    surfaceElevated = LightSurfaceElevated,
-    surfaceOverlay = LightSurface.copy(alpha = 0.95f),
-    border = LightBorder,
-    borderStrong = LightBorderStrong,
-    textPrimary = LightTextPrimary,
-    textSecondary = LightTextSecondary,
-    textTertiary = LightTextTertiary,
-    textPlaceholder = LightTextPlaceholder,
-    primary = EditorialIndigo,
+    background = BistroLightBackground,
+    surface = BistroLightSurface,
+    surfaceElevated = BistroLightSurfaceElevated,
+    surfaceOverlay = BistroLightSurface.copy(alpha = 0.95f),
+    border = BistroLightBorder,
+    borderStrong = BistroLightBorderStrong,
+    textPrimary = BistroLightTextPrimary,
+    textSecondary = BistroLightTextSecondary,
+    textTertiary = BistroLightTextTertiary,
+    textPlaceholder = BistroLightTextTertiary,
+    primary = BistroAmberLight,
     onPrimary = Color.White,
-    primaryText = EditorialIndigoDark,
-    primarySoft = EditorialIndigoSoftLight,
-    primaryBorder = Color(0xFFC7D2FE),
-    accent = EditorialTealLight,
-    accentText = EditorialTealLight,
-    accentSoft = EditorialTealSoftLight,
-    accentBorder = Color(0xFF99F6E4),
+    primaryText = BistroAmberTextLight,
+    primarySoft = BistroAmberSoftLight,
+    primaryBorder = BistroAmberBorderLight,
+    accent = BistroHerbLight,
+    accentText = BistroHerbLight,
+    accentSoft = BistroHerbSoftLight,
+    accentBorder = BistroHerbBorderLight,
     success = EditorialSuccessLight,
     successText = EditorialSuccessTextLight,
     successSoft = EditorialSuccessSoftLight,
@@ -141,43 +184,43 @@ val LightClipMemoColors = ClipMemoColors(
     danger = EditorialDangerLight,
     dangerText = EditorialDangerTextLight,
     dangerSoft = EditorialDangerSoftLight,
-    star = EditorialStarLight,
-    scrim = Color(0xFF0F172A).copy(alpha = 0.55f)
+    star = BistroStarLight,
+    scrim = Color(0xFF141210).copy(alpha = 0.55f)
 )
 
 val DarkClipMemoColors = ClipMemoColors(
     isDark = true,
-    background = DarkBackground,
-    surface = DarkSurface,
-    surfaceElevated = DarkSurfaceElevated,
-    surfaceOverlay = DarkSurface.copy(alpha = 0.94f),
-    border = Color(0xFF252A3A),
-    borderStrong = Color(0xFF384057),
-    textPrimary = TextPrimary,
-    textSecondary = Color(0xFFCBD5E1),
-    textTertiary = Color(0xFF94A3B8),
-    textPlaceholder = Color(0xFF64748B),
-    primary = EditorialIndigo,
-    onPrimary = Color.White,
-    primaryText = EditorialIndigoLight,
-    primarySoft = EditorialIndigoSoftDark,
-    primaryBorder = EditorialIndigo.copy(alpha = 0.55f),
-    accent = EditorialTealDark,
-    accentText = EditorialTealDark,
-    accentSoft = EditorialTealSoftDark,
-    accentBorder = EditorialTealDark.copy(alpha = 0.45f),
+    background = BistroDarkBackground,
+    surface = BistroDarkSurface,
+    surfaceElevated = BistroDarkSurfaceElevated,
+    surfaceOverlay = BistroDarkSurface.copy(alpha = 0.94f),
+    border = BistroDarkBorder,
+    borderStrong = BistroDarkBorderStrong,
+    textPrimary = BistroDarkTextPrimary,
+    textSecondary = BistroDarkTextSecondary,
+    textTertiary = BistroDarkTextTertiary,
+    textPlaceholder = BistroDarkTextPlaceholder,
+    primary = BistroAmber,
+    onPrimary = BistroOnAmber,
+    primaryText = BistroAmberTextDark,
+    primarySoft = BistroAmberSoftDark,
+    primaryBorder = BistroAmber.copy(alpha = 0.50f),
+    accent = BistroHerbDark,
+    accentText = BistroHerbTextDark,
+    accentSoft = BistroHerbSoftDark,
+    accentBorder = BistroHerbDark.copy(alpha = 0.45f),
     success = EmeraldSuccess,
     successText = EmeraldLight,
     successSoft = EditorialSuccessSoftDark,
     successBorder = EmeraldSuccess.copy(alpha = 0.45f),
-    warningText = GoldStar,
-    warningSoft = EditorialWarningSoftDark,
-    warningBorder = RecipeColor.copy(alpha = 0.45f),
+    warningText = BistroAmberTextDark,
+    warningSoft = BistroAmberSoftDark,
+    warningBorder = BistroAmber.copy(alpha = 0.45f),
     danger = ErrorRed,
     dangerText = ErrorRedLight,
     dangerSoft = EditorialDangerSoftDark,
-    star = GoldStar,
+    star = BistroAmber,
     scrim = Color.Black.copy(alpha = 0.72f)
 )
 
-val LocalClipMemoColors = staticCompositionLocalOf { LightClipMemoColors }
+val LocalClipMemoColors = staticCompositionLocalOf { DarkClipMemoColors }

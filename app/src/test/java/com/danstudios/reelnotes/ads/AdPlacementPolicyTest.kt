@@ -7,8 +7,8 @@ import org.junit.Test
 class AdPlacementPolicyTest {
 
     @Test
-    fun `shows interstitial after every single conversion with no grace period or cooldown`() {
-        assertTrue(
+    fun `skips interstitial on first recipe then shows after subsequent conversions`() {
+        assertFalse(
             AdPlacementPolicy.shouldShowInterstitial(
                 totalNotesCreated = 1,
                 notesSinceLastAd = 1,

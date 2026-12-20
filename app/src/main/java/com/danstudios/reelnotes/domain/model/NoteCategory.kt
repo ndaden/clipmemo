@@ -19,9 +19,15 @@ enum class NoteCategory(
     GENERAL("Autre", "📝", R.string.category_general);
 
     companion object {
+        /**
+         * Active categories exposed in the UI after the 100% cooking pivot.
+         * Legacy enum values remain intact so existing Room DB rows deserialize safely.
+         */
+        val activeCategories: List<NoteCategory> = listOf(RECIPE)
+
         fun fromString(value: String?): NoteCategory {
-            if (value.isNullOrBlank()) return GENERAL
-            return entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: GENERAL
+            if (value.isNullOrBlank()) return RECIPE
+            return entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: RECIPE
         }
     }
 }

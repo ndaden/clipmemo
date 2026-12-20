@@ -40,7 +40,7 @@ internal fun visibleCategories(
     counts: Map<NoteCategory?, Int>,
     selectedCategory: NoteCategory?
 ): List<NoteCategory> {
-    return NoteCategory.entries.filter { category ->
+    return NoteCategory.activeCategories.filter { category ->
         (counts[category] ?: 0) > 0 || selectedCategory == category
     }
 }

@@ -7,7 +7,7 @@ package com.danstudios.reelnotes.ads
  * - Bannière d'accueil : masquée tant que la bibliothèque de notes est vide.
  */
 object AdPlacementPolicy {
-    const val GRACE_NOTES_COUNT = 0
+    const val GRACE_NOTES_COUNT = 1
     const val NOTES_FREQUENCY_INTERVAL = 1
     const val MIN_COOLDOWN_MS = 0L
 

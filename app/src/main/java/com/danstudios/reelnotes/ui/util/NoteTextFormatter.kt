@@ -16,14 +16,15 @@ object NoteTextFormatter {
         if (trimmed.isEmpty()) return ""
 
         val unitMatch = SERVING_UNIT_REGEX.find(trimmed)
-        if (unitMatch != null) {
-            return formatTemplate(unitMatch.groupValues[1])
+        val numericStr = unitMatch?.groupValues?.get(1) ?: if (trimmed.none { it.isLetter() }) trimmed else null
+        if (numericStr != null) {
+            val numericVal = numericStr.replace(',', '.').toDoubleOrNull()
+            if (numericVal == 1.0) {
+                return if (isFrench) "1 personne" else "1 serving"
+            }
+            return formatTemplate(numericStr)
         }
 
-        return if (trimmed.any { it.isLetter() }) {
-            trimmed
-        } else {
-            formatTemplate(trimmed)
-        }
+        return trimmed
     }
 }

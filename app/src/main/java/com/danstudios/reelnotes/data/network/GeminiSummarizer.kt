@@ -38,6 +38,8 @@ data class GeminiAiOutput(
 
 object GeminiSummarizer {
     private const val TAG = "GeminiSummarizer"
+    @Volatile var deviceHash: String? = null
+    @Volatile var isProActive: Boolean = false
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
@@ -100,6 +102,10 @@ object GeminiSummarizer {
         if (!clientId.isNullOrBlank()) {
             requestBuilder.header("X-Client-Id", clientId)
         }
+        deviceHash?.takeIf { it.isNotBlank() }?.let {
+            requestBuilder.header("X-Device-Hash", it)
+        }
+        requestBuilder.header("X-Pro-Active", isProActive.toString())
 
         try {
             Log.d(TAG, "Calling backend multimodal endpoint at $url (${mediaBytes.size} bytes)...")
@@ -142,6 +148,10 @@ object GeminiSummarizer {
         if (!clientId.isNullOrBlank()) {
             requestBuilder.header("X-Client-Id", clientId)
         }
+        deviceHash?.takeIf { it.isNotBlank() }?.let {
+            requestBuilder.header("X-Device-Hash", it)
+        }
+        requestBuilder.header("X-Pro-Active", isProActive.toString())
 
         try {
             Log.d(TAG, "Calling backend summarize endpoint at $url...")

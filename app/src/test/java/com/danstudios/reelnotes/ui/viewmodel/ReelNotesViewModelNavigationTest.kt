@@ -121,9 +121,13 @@ class ReelNotesViewModelNavigationTest {
         // Browsing an existing note without creating one should never show an interstitial
         assertTrue(!viewModel.consumeInterstitialOnDetailExit(t0))
 
-        // Note 1: shows ad on exit immediately!
+        // Note 1: grace note (no interstitial on the very first recipe!)
         viewModel.recordNoteCreated()
-        assertTrue(viewModel.consumeInterstitialOnDetailExit(t0 + 10_000L))
+        assertTrue(!viewModel.consumeInterstitialOnDetailExit(t0 + 10_000L))
+
+        // Note 2: shows ad on exit
+        viewModel.recordNoteCreated()
+        assertTrue(viewModel.consumeInterstitialOnDetailExit(t0 + 12_000L))
 
         // Exiting detail again (e.g. after viewing an existing note) does not re-trigger ad
         assertTrue(!viewModel.consumeInterstitialOnDetailExit(t0 + 15_000L))

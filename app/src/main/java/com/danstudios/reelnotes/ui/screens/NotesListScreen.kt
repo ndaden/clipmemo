@@ -18,7 +18,8 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.StarOutline
@@ -47,6 +48,7 @@ import com.danstudios.reelnotes.ui.components.FloatingBottomBar
 import com.danstudios.reelnotes.ui.components.InstagramLoginDialog
 import com.danstudios.reelnotes.ui.components.NoteCard
 import com.danstudios.reelnotes.ui.components.OnboardingDialog
+import com.danstudios.reelnotes.ui.components.PaywallDialog
 import com.danstudios.reelnotes.ui.components.ProcessingOverlay
 import com.danstudios.reelnotes.ui.components.rememberLocalizedDialogProviders
 import com.danstudios.reelnotes.ui.theme.ClipMemoTheme
@@ -77,6 +79,8 @@ fun NotesListScreen(
     val processingStage by viewModel.processingStage.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val showOnboarding by viewModel.showOnboarding.collectAsState()
+    val showPaywall by viewModel.showPaywall.collectAsState()
+    val offerState by viewModel.offerState.collectAsState()
     val restrictedReelInput by viewModel.restrictedReelInput.collectAsState()
     val isPro by viewModel.isPro.collectAsState()
     val withLocalized = rememberLocalizedDialogProviders()
@@ -281,15 +285,17 @@ fun NotesListScreen(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Category filter row with vector icons & counts
-                CategoryChipRow(
-                    selectedCategory = selectedCategory,
-                    onlyFavorites = onlyFavorites,
-                    onCategorySelected = { viewModel.setCategory(it) },
-                    onToggleFavorites = { viewModel.toggleOnlyFavorites() },
-                    categoryCounts = categoryCounts,
-                    totalNotesCount = totalNotesCount
-                )
+                // Category filter row only when multiple categories are active (100% cooking pivot removes redundant Tout/Recettes pair)
+                if (com.danstudios.reelnotes.domain.model.NoteCategory.activeCategories.size > 1) {
+                    CategoryChipRow(
+                        selectedCategory = selectedCategory,
+                        onlyFavorites = onlyFavorites,
+                        onCategorySelected = { viewModel.setCategory(it) },
+                        onToggleFavorites = { viewModel.toggleOnlyFavorites() },
+                        categoryCounts = categoryCounts,
+                        totalNotesCount = totalNotesCount
+                    )
+                }
 
                 // Custom Collections / Notebooks Row
                 if (totalNotesCount > 0 || collections.isNotEmpty()) {
@@ -424,9 +430,9 @@ fun NotesListScreen(
                                     .border(1.dp, colors.primaryBorder, CircleShape)
                             ) {
                                 val icon = when {
-                                    onlyFavorites -> Icons.Outlined.StarOutline
+                                    onlyFavorites -> Icons.AutoMirrored.Outlined.MenuBook
                                     searchQuery.isNotBlank() -> Icons.Default.Search
-                                    else -> Icons.Outlined.Description
+                                    else -> Icons.Outlined.RestaurantMenu
                                 }
                                 Icon(
                                     imageVector = icon,
@@ -570,6 +576,7 @@ fun NotesListScreen(
 
                 FloatingBottomBar(
                     selectedTab = selectedTab,
+                    shoppingBadgeCount = uncheckedShoppingCount,
                     onTabSelected = { tab ->
                         when (tab) {
                             BottomBarTab.NOTES -> {
@@ -579,6 +586,9 @@ fun NotesListScreen(
                             }
                             BottomBarTab.FAVORITES -> {
                                 if (!onlyFavorites) viewModel.toggleOnlyFavorites()
+                            }
+                            BottomBarTab.SHOPPING -> {
+                                onShoppingListClick?.invoke()
                             }
                             BottomBarTab.SETTINGS -> {
                                 onSettingsClick()
@@ -679,6 +689,31 @@ fun NotesListScreen(
                     }
                 }
             }
+        )
+    }
+
+    if (showPaywall) {
+        val activity = context as? android.app.Activity
+        val availableOffer = offerState as? com.danstudios.reelnotes.billing.ProOfferState.Available
+        val isLoadingPrice = offerState is com.danstudios.reelnotes.billing.ProOfferState.Loading
+        PaywallDialog(
+            formattedPrice = availableOffer?.priceString,
+            isLoadingPrice = isLoadingPrice,
+            onBuyClick = {
+                if (activity != null) {
+                    viewModel.purchasePro(activity) { success, _ ->
+                        if (success) viewModel.dismissPaywall()
+                    }
+                } else {
+                    viewModel.dismissPaywall()
+                }
+            },
+            onRestoreClick = {
+                viewModel.restorePurchases { success, _ ->
+                    if (success) viewModel.dismissPaywall()
+                }
+            },
+            onDismiss = { viewModel.dismissPaywall() }
         )
     }
 

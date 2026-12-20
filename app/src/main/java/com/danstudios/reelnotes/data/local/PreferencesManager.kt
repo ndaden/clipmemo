@@ -30,6 +30,12 @@ open class PreferencesManager(context: Context? = null) {
             prefs?.edit()?.putInt(KEY_TOTAL_NOTES_CREATED_COUNT, value)?.apply()
         }
 
+    open var freeRecipesUsedCount: Int
+        get() = prefs?.getInt(KEY_FREE_RECIPES_USED_COUNT, 0) ?: 0
+        set(value) {
+            prefs?.edit()?.putInt(KEY_FREE_RECIPES_USED_COUNT, value)?.apply()
+        }
+
     open var notesCreatedSinceLastAd: Int
         get() = prefs?.getInt(KEY_NOTES_CREATED_SINCE_LAST_AD, 0) ?: 0
         set(value) {
@@ -49,7 +55,7 @@ open class PreferencesManager(context: Context? = null) {
         }
 
     open var themeMode: String
-        get() = prefs?.getString(KEY_THEME_MODE, "system") ?: "system"
+        get() = prefs?.getString(KEY_THEME_MODE, "dark") ?: "dark"
         set(value) {
             prefs?.edit()?.putString(KEY_THEME_MODE, value)?.apply()
         }
@@ -67,6 +73,7 @@ open class PreferencesManager(context: Context? = null) {
         private const val KEY_PREFERRED_LANGUAGE = "preferred_language"
         private const val KEY_HAS_SEEN_ONBOARDING = "has_seen_onboarding"
         private const val KEY_TOTAL_NOTES_CREATED_COUNT = "total_notes_created_count"
+        private const val KEY_FREE_RECIPES_USED_COUNT = "free_recipes_used_count"
         private const val KEY_NOTES_CREATED_SINCE_LAST_AD = "notes_created_since_last_ad"
         private const val KEY_LAST_INTERSTITIAL_SHOWN_AT_MS = "last_interstitial_shown_at_ms"
         private const val KEY_IS_PRO = "is_pro"

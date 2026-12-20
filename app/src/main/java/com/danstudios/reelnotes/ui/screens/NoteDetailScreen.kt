@@ -5,6 +5,9 @@ import android.media.ToneGenerator
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -534,41 +537,193 @@ fun NoteDetailScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                // Recipe Ingredients Checklist Card
-                if (displayedIngredients.isNotEmpty()) {
-                    RecipeChecklist(
-                        ingredients = displayedIngredients,
-                        baseServings = baseServings,
-                        currentServings = currentServings,
-                        onServingsChange = { newServings -> currentServings = newServings },
-                        onToggleIngredient = { index, isChecked ->
-                            viewModel.updateIngredientChecked(currentNote, index, isChecked)
-                        },
-                        onAddToShoppingList = {
-                            val unchecked = displayedIngredients.filter { !it.isChecked }
-                            if (unchecked.isEmpty()) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.toast_all_ingredients_checked),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                viewModel.addIngredientsToShoppingList(
-                                    ingredients = unchecked,
-                                    sourceNoteId = currentNote.id,
-                                    sourceNoteTitle = currentNote.title
-                                ) { addedCount ->
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(R.string.toast_added_to_shopping_list, addedCount),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                    onOpenShoppingList?.invoke()
+                // Recipe Content Tabs: Ingredients first, then Preparation Steps
+                val hasIngredients = displayedIngredients.isNotEmpty()
+                val hasSteps = data.steps.isNotEmpty()
+                val stepTitle = when (currentNote.category) {
+                    NoteCategory.RECIPE -> stringResource(R.string.step_title_recipe)
+                    NoteCategory.WORKOUT -> stringResource(R.string.step_title_workout)
+                    else -> stringResource(R.string.step_title_default)
+                }
+
+                if (hasIngredients && hasSteps) {
+                    var selectedDetailTab by rememberSaveable(currentNote.id) { mutableIntStateOf(0) }
+
+                    // Warm Bistro Segmented Tab Bar
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(colors.surface)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        val tabs = listOf(
+                            Triple(0, stringResource(R.string.section_ingredients), displayedIngredients.size),
+                            Triple(1, stepTitle, data.steps.size)
+                        )
+                        tabs.forEach { (tabIndex, label, count) ->
+                            val isSelected = selectedDetailTab == tabIndex
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 44.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (isSelected) colors.primary else Color.Transparent)
+                                    .clickable { selectedDetailTab = tabIndex }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) colors.onPrimary else colors.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (isSelected) colors.onPrimary.copy(alpha = 0.18f)
+                                                else colors.surfaceElevated
+                                            )
+                                            .padding(horizontal = 7.dp, vertical = 1.dp)
+                                    ) {
+                                        Text(
+                                            text = "$count",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isSelected) colors.onPrimary else colors.textTertiary
+                                        )
+                                    }
                                 }
                             }
                         }
-                    )
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    androidx.compose.animation.AnimatedContent(
+                        targetState = selectedDetailTab,
+                        transitionSpec = {
+                            val forward = targetState > initialState
+                            (androidx.compose.animation.slideInHorizontally(
+                                animationSpec = tween(220),
+                                initialOffsetX = { if (forward) it / 4 else -it / 4 }
+                            ) + androidx.compose.animation.fadeIn(tween(180))).togetherWith(
+                                androidx.compose.animation.slideOutHorizontally(
+                                    animationSpec = tween(180),
+                                    targetOffsetX = { if (forward) -it / 4 else it / 4 }
+                                ) + androidx.compose.animation.fadeOut(tween(150))
+                            )
+                        },
+                        label = "detailTabContent"
+                    ) { tab ->
+                        if (tab == 0) {
+                            RecipeChecklist(
+                                ingredients = displayedIngredients,
+                                baseServings = baseServings,
+                                currentServings = currentServings,
+                                onServingsChange = { newServings -> currentServings = newServings },
+                                onToggleIngredient = { index, isChecked ->
+                                    viewModel.updateIngredientChecked(currentNote, index, isChecked)
+                                },
+                                onAddToShoppingList = {
+                                    val unchecked = displayedIngredients.filter { !it.isChecked }
+                                    if (unchecked.isEmpty()) {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.toast_all_ingredients_checked),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    } else {
+                                        viewModel.addIngredientsToShoppingList(
+                                            ingredients = unchecked,
+                                            sourceNoteId = currentNote.id,
+                                            sourceNoteTitle = currentNote.title
+                                        ) { addedCount ->
+                                            Toast.makeText(
+                                                context,
+                                                context.getString(R.string.toast_added_to_shopping_list, addedCount),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                            onOpenShoppingList?.invoke()
+                                        }
+                                    }
+                                }
+                            )
+                        } else {
+                            StepList(
+                                title = stepTitle,
+                                steps = data.steps,
+                                onToggleStep = { stepNumber, isDone ->
+                                    viewModel.updateStepDone(currentNote, stepNumber, isDone)
+                                },
+                                onStartTimer = { totalSeconds, _ ->
+                                    activeTimerRemainingSec = totalSeconds
+                                    isTimerRunning = true
+                                }
+                            )
+                        }
+                    }
                     Spacer(modifier = Modifier.height(16.dp))
+                } else {
+                    if (hasIngredients) {
+                        RecipeChecklist(
+                            ingredients = displayedIngredients,
+                            baseServings = baseServings,
+                            currentServings = currentServings,
+                            onServingsChange = { newServings -> currentServings = newServings },
+                            onToggleIngredient = { index, isChecked ->
+                                viewModel.updateIngredientChecked(currentNote, index, isChecked)
+                            },
+                            onAddToShoppingList = {
+                                val unchecked = displayedIngredients.filter { !it.isChecked }
+                                if (unchecked.isEmpty()) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.toast_all_ingredients_checked),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    viewModel.addIngredientsToShoppingList(
+                                        ingredients = unchecked,
+                                        sourceNoteId = currentNote.id,
+                                        sourceNoteTitle = currentNote.title
+                                    ) { addedCount ->
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.toast_added_to_shopping_list, addedCount),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                        onOpenShoppingList?.invoke()
+                                    }
+                                }
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    if (hasSteps) {
+                        StepList(
+                            title = stepTitle,
+                            steps = data.steps,
+                            onToggleStep = { stepNumber, isDone ->
+                                viewModel.updateStepDone(currentNote, stepNumber, isDone)
+                            },
+                            onStartTimer = { totalSeconds, _ ->
+                                activeTimerRemainingSec = totalSeconds
+                                isTimerRunning = true
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
                 }
 
                 // Places & Spots List (Google Maps 1-Tap)
@@ -576,27 +731,6 @@ fun NoteDetailScreen(
                     PlacesCardList(
                         places = data.places,
                         onOpenInMaps = { query -> UrlLauncher.openInMaps(context, query) }
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-
-                // Steps Timeline Card with Inline Detected Timers
-                if (data.steps.isNotEmpty()) {
-                    val stepTitle = when (currentNote.category) {
-                        NoteCategory.RECIPE -> stringResource(R.string.step_title_recipe)
-                        NoteCategory.WORKOUT -> stringResource(R.string.step_title_workout)
-                        else -> stringResource(R.string.step_title_default)
-                    }
-                    StepList(
-                        title = stepTitle,
-                        steps = data.steps,
-                        onToggleStep = { stepNumber, isDone ->
-                            viewModel.updateStepDone(currentNote, stepNumber, isDone)
-                        },
-                        onStartTimer = { totalSeconds, _ ->
-                            activeTimerRemainingSec = totalSeconds
-                            isTimerRunning = true
-                        }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                 }
@@ -848,7 +982,7 @@ fun NoteDetailScreen(
                 .fillMaxWidth()
                 .background(
                     if (scrollCollapseFraction > 0.65f) {
-                        colors.surfaceOverlay
+                        colors.background
                     } else {
                         Color.Transparent
                     }

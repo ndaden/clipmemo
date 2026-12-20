@@ -83,6 +83,9 @@ class ReelNotesViewModel(
     private val _navigateToNotesList = MutableSharedFlow<Unit>(replay = 1, extraBufferCapacity = 1)
     val navigateToNotesList: SharedFlow<Unit> = _navigateToNotesList.asSharedFlow()
 
+    private val _showPaywall = MutableStateFlow(false)
+    val showPaywall: StateFlow<Boolean> = _showPaywall.asStateFlow()
+
     private val _showOnboarding = MutableStateFlow(!preferences.hasSeenOnboarding)
     val showOnboarding: StateFlow<Boolean> = _showOnboarding.asStateFlow()
 
@@ -188,6 +191,15 @@ class ReelNotesViewModel(
     fun dismissOnboarding() {
         preferences.hasSeenOnboarding = true
         _showOnboarding.value = false
+    }
+
+    fun dismissPaywall() {
+        _showPaywall.value = false
+    }
+
+    fun openPaywall() {
+        billingManager?.refreshOfferings()
+        _showPaywall.value = true
     }
 
     fun recordNoteCreated() {
@@ -438,9 +450,26 @@ class ReelNotesViewModel(
                 }
             }
 
+            val isSampleReel = sharedText.contains("SAMPLE", ignoreCase = true) ||
+                sharedText.contains("DGS9fE8", ignoreCase = true)
+            if (forceReanalyzeNoteId == null &&
+                !com.danstudios.reelnotes.domain.util.FreeQuotaPolicy.canImportRecipe(
+                    usedCount = preferences.freeRecipesUsedCount,
+                    isPro = isPro.value,
+                    isSample = isSampleReel
+                )
+            ) {
+                billingManager?.refreshOfferings()
+                _showPaywall.value = true
+                return@launch
+            }
+
             _isProcessing.value = true
             _processingStage.value = ProcessingStage.FETCHING
             try {
+                com.danstudios.reelnotes.data.network.GeminiSummarizer.deviceHash =
+                    com.danstudios.reelnotes.data.local.DeviceIdHelper.getDeviceHash(context)
+                com.danstudios.reelnotes.data.network.GeminiSummarizer.isProActive = isPro.value
                 val note = ReelExtractionPipeline.processReel(
                     sharedInput = sharedText,
                     preferredLanguage = preferences.preferredLanguage,
@@ -467,6 +496,9 @@ class ReelNotesViewModel(
                 } else {
                     val id = repository.saveNote(note)
                     recordNoteCreated()
+                    if (!isPro.value && !isSampleReel) {
+                        preferences.freeRecipesUsedCount += 1
+                    }
                     id
                 }
                 _newlyCreatedNoteId.emit(savedId)

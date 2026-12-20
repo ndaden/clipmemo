@@ -1,6 +1,6 @@
-# Fiche Google Play Store — ClipMemo
+# Fiche Google Play Store — ReelFoody
 
-> Version synchronisée avec **ClipMemo v1.5.0** (`com.danstudios.clipmemo`).
+> Pivot 100 % Cuisine — identité **Bistro Moderne (Ambre & Sombre)** (`com.danstudios.clipmemo`).
 > Limites Google Play vérifiées : Titre `<= 30` car. | Description courte `<= 80` car. | Description complète `<= 4000` car. | Nouveautés `<= 500` car.
 
 ---
@@ -9,120 +9,114 @@
 
 ### Nom de l'application (29/30 caractères)
 ```
-ClipMemo: Recettes & Notes IA
+ReelFoody: Recettes & Courses
 ```
 
-### Description courte (75/80 caractères)
+### Description courte (79/80 caractères)
 ```
-Transformez vos Reels Instagram en recettes, listes de courses et notes IA.
+Transformez vos Reels Instagram en recettes, listes de courses et minuteurs IA.
 ```
 
-### Description complète (3 155/4 000 caractères)
+### Description complète
 ```
-Ne perdez plus jamais une recette, une séance de sport, une bonne adresse ou une astuce vue dans un Reel Instagram !
+Ne perdez plus jamais une recette vue dans un Reel Instagram !
 
-ClipMemo transforme instantanément vos Reels Instagram en fiches pratiques, claires et structurées grâce à l'intelligence artificielle. Sauvegardez vos vidéos préférées et passez à l'action en cuisine, à la salle ou en voyage, sans devoir mettre la vidéo en pause toutes les dix secondes.
+ReelFoody est votre carnet de recettes intelligent dédié aux vidéos de cuisine. Partagez n'importe quel Reel culinaire depuis Instagram et l'IA crée instantanément une fiche recette claire, structurée et prête à cuisiner — fini les pauses toutes les dix secondes devant vos fourneaux.
 
-DES FICHES STRUCTURÉES POUR TOUS VOS REELS
-• Recettes complètes : temps de préparation, temps de cuisson, nombre de portions, liste précise des ingrédients avec quantités et étapes numérotées pas à pas.
-• Ajustement des portions & unités : adaptez automatiquement les quantités d'ingrédients pour 1, 2, 4 ou 8 personnes en un seul geste.
-• Mode Cuisine mains libres & Minuteurs : affichez chaque étape en grand format avec écran maintenu allumé et lancez les minuteurs détectés directement depuis la fiche.
-• Liste de courses intelligente : envoyez les ingrédients manquants d'une ou plusieurs recettes vers votre liste de courses unifiée, cochez vos articles en magasin et partagez la liste.
-• Séances de sport & fitness : exercices détaillés, séries, répétitions et mode Pas-à-pas chronométré pour suivre votre entraînement sans distraction.
-• Voyages, lieux & adresses : détection automatique des restaurants, hôtels et spots mentionnés avec ouverture directe dans Google Maps.
-• Tutoriels, astuces & produits : résumés concis, conseils du créateur et points clés immédiatement exploitables.
+VOTRE CUISINE, SIMPLIFIÉE DE A À Z
+• Extraction IA de recettes : titre, temps de préparation, temps de cuisson, portions, liste précise des ingrédients avec quantités et étapes numérotées pas à pas.
+• Ajustement intelligent des portions : passez de 1, 2, 4 ou 8 personnes en un tap avec conversion automatique des unités (g, kg, ml, c. à soupe…).
+• Mode Cuisine mains libres & Minuteurs : chaque étape s'affiche en grand format avec l'écran maintenu allumé, et les minuteurs détectés se lancent directement depuis la recette.
+• Liste de courses unifiée : envoyez les ingrédients manquants d'une ou plusieurs recettes vers votre liste de courses, cochez vos articles en rayon et partagez-la facilement.
+• Checklist interactive : cochez vos ingrédients et vos étapes au fur et à mesure de la préparation.
 
-ORGANISATION ET PERSONNALISATION
-• Ajout en 1 geste : partagez un Reel directement depuis Instagram vers ClipMemo, collez un lien ou testez immédiatement avec le Reel d'exemple intégré.
-• Carnets & Catégories : classez vos fiches dans des carnets sur mesure (Dîners express, Voyage Rome, Sport...) et filtrez par catégorie ou favoris.
-• Notes personnelles & Édition : modifiez librement les ingrédients, étapes ou titres et ajoutez vos propres remarques (« moins de sel », « testé et validé »).
-• Recherche instantanée & Export : retrouvez une recette par ingrédient, mot-clé ou créateur, et partagez ou copiez vos fiches en Markdown.
-• Thème adaptatif Clair & Sombre : profitez d'un design éditorial épuré en mode clair, en mode sombre OLED ou synchronisé avec votre système Android.
-• Mode bilingue : interface et fiches générées disponibles en français et en anglais.
+ORGANISEZ VOTRE LIVRE DE RECETTES PERSONNEL
+• Import en 1 geste : partagez un Reel directement depuis Instagram vers ReelFoody, collez un lien, ou testez immédiatement avec la recette d'exemple intégrée.
+• Carnets thématiques : classez vos idées repas et meal prep dans vos propres carnets (Dîners express, Pâtes maison, Desserts, Healthy…).
+• Notes personnelles & Édition : adaptez librement chaque ingrédient ou étape et ajoutez vos astuces (« moins sucré », « top avec du citron »).
+• Recherche par ingrédient : tapez un mot-clé, un plat, un tag ou un créateur pour retrouver instantanément ce que vous avez dans le frigo.
+• Export Markdown & partage : copiez ou envoyez vos fiches recettes vers WhatsApp, Notes ou Google Keep.
+• Nouveau design Bistro Moderne : interface élégante et reposante en mode sombre ambre & charbon (ou thème clair crème assorti dans les Paramètres).
+• Bilingue français et anglais.
 
-CONFIDENTIALITÉ ET CONTRÔLE TOTAL
-• Zéro compte obligatoire : vos fiches, carnets et listes de courses restent stockés localement sur votre téléphone.
-• Connexion Instagram facultative : uniquement utile si vous souhaitez analyser des Reels privés ou soumis à une restriction d'âge.
-• Modèle transparent : utilisation gratuite financée par des publicités discrètes, avec option d'achat unique à vie (ClipMemo Pro, sans abonnement) pour supprimer définitivement toutes les publicités.
+CONFIDENTIALITÉ & TRANSPARENCE
+• Zéro compte obligatoire : vos recettes, carnets et listes de courses restent stockés localement sur votre téléphone.
+• Connexion Instagram facultative : uniquement si vous souhaitez importer des Reels privés ou soumis à une restriction d'âge.
+• Modèle transparent : 5 recettes offertes pour tester librement (hors recette d'exemple, lecture toujours gratuite), puis déblocage unique à vie (ReelFoody Pro, sans abonnement) : recettes illimitées et zéro publicité.
 • Aucune revente de vos données personnelles.
 
-Téléchargez ClipMemo et créez votre carnet interactif de recettes, séances et découvertes à partir de vos Reels Instagram !
+Téléchargez ReelFoody et transformez vos Reels food préférés en délicieux plats faits maison !
 
-Note : ClipMemo est une application indépendante et n'est ni affiliée à, ni approuvée par Instagram ou Meta Platforms, Inc.
+Note : ReelFoody est une application indépendante et n'est ni affiliée à, ni approuvée par Instagram ou Meta Platforms, Inc.
 ```
 
-### Nouveautés v1.5.0 (396/500 caractères)
+### Nouveautés
 ```
-• Nouveau design éditorial adaptatif : choisissez le thème Clair, Sombre OLED ou Système dans les Paramètres.
-• Mode Cuisine mains libres avec maintien de l'écran allumé et minuteurs d'étapes automatiques.
-• Ajustement dynamique des portions et conversion d'unités sur vos recettes.
-• Nouvelle Liste de courses unifiée, Carnets personnalisés, Notes personnelles et détection de lieux Google Maps.
+• ClipMemo devient ReelFoody, votre app 100 % dédiée aux recettes issues de Reels !
+• Nouveau design Bistro Moderne (Ambre & Sombre par défaut, plus un mode clair crème assorti).
+• Nouvelle icône Cloche & Play immédiatement reconnaissable.
+• Toujours vos fonctions phares : extraction IA, portions dynamiques, mode cuisine mains libres avec minuteurs et liste de courses unifiée.
 ```
 
 ---
 
 ## 🇬🇧 English (`en-US` / `en-GB`)
 
-### App Name (30/30 characters)
+### App Name (29/30 characters)
 ```
-ClipMemo: Save Reels & Recipes
-```
-
-### Short Description (74/80 characters)
-```
-Turn Instagram Reels into recipes, shopping lists, workouts & clear notes.
+ReelFoody: Reel Recipe Keeper
 ```
 
-### Full Description (2 736/4 000 characters)
+### Short Description (77/80 characters)
 ```
-Never lose a great recipe, workout routine, travel spot, or tip from an Instagram Reel again!
+Turn Instagram food Reels into clear recipes, grocery lists & cooking timers.
+```
 
-ClipMemo uses multimodal AI to instantly transform Instagram Reels into clean, structured, actionable notes. Save your favorite short videos and actually use them in the kitchen, at the gym, or on your next trip—without constantly rewinding and pausing.
+### Full Description
+```
+Never lose a great recipe from an Instagram Reel again!
 
-ACTIONABLE NOTES FOR EVERY REEL
-• Detailed Recipes: Automatic prep and cook times, servings, exact ingredient quantities, and numbered step-by-step instructions.
-• Smart Portion Scaler: Scale ingredient quantities up or down for any number of servings in a single tap, with automatic unit conversion.
-• Hands-Free Cooking & Timers: Read one large step at a time with your screen kept awake, and start built-in step timers right from the instructions.
-• Unified Shopping List: Send unchecked recipe ingredients straight to your grocery list, add custom items, check them off in store, and share with family.
-• Workout Routines: Structured exercises, sets, reps, and a guided step-by-step workout mode with timers.
-• Travel Spots & Places: Automatically detects cafés, restaurants, and locations mentioned in Reels so you can open them in Google Maps in one tap.
-• Tutorials, Tips & Products: Concise summaries, creator tips, and clear key takeaways.
+ReelFoody is your dedicated AI recipe keeper for short food videos. Share any cooking Reel from Instagram and get a clean, structured, ready-to-cook recipe card in seconds—no more rewinding and pausing with messy hands in the kitchen.
 
-ORGANIZE YOUR LIBRARY YOUR WAY
-• One-Tap Capture: Share directly from the Instagram app to ClipMemo, paste any Reel link, or try the built-in sample Reel right away.
-• Collections & Categories: Group notes into custom collections (Weeknight Dinners, Rome Trip, Gym...) and filter by category or favorites.
-• Full Editing & Personal Notes: Customize any ingredient or step and attach personal notes ("use less chili", "family favorite").
-• Instant Search & Markdown Export: Search across ingredients, titles, or creators, and copy or share clean Markdown notes anywhere.
-• Adaptive Light & Dark Theme: Clean editorial paper light mode, sleek OLED dark mode, or automatic system theme.
-• Bilingual Support: Full English and French support for both the interface and AI-generated notes.
+COOK SMARTER, FROM INSPIRATION TO TABLE
+• AI Recipe Extraction: Automatic prep & cook times, servings, exact ingredient quantities, and numbered step-by-step instructions.
+• Smart Portion Scaler: Adjust servings up or down in one tap with automatic unit conversion.
+• Hands-Free Cooking & Timers: Read one large step at a time with your screen kept awake, and start built-in timers right from the instructions.
+• Unified Grocery List: Send missing ingredients from one or multiple recipes straight to your shopping list, check items off in store, and share the list.
+• Interactive Checklists: Check off ingredients and steps as you prep and cook.
+
+YOUR PERSONAL COOKBOOK, ORGANIZED
+• One-Tap Capture: Share directly from Instagram to ReelFoody, paste a Reel link, or try the built-in sample recipe right away.
+• Custom Cookbooks: Group weeknight dinners, meal prep, pasta, desserts, or healthy bowls into your own collections.
+• Full Editing & Personal Notes: Tweak any ingredient or step and save your own cooking notes ("use less chili", "family favorite").
+• Search by Ingredient: Find a saved recipe instantly by dish, ingredient, tag, or creator.
+• Markdown Export & Sharing: Copy clean recipe notes or share them anywhere.
+• Modern Bistro Design: Warm dark charcoal & amber aesthetic (plus a matching cream light mode in Settings).
+• Bilingual English and French interface and recipe summaries.
 
 PRIVACY & TRANSPARENCY
-• No Account Required: Your notes, collections, and shopping lists are stored locally on your device.
-• Optional Instagram Session: Only needed if you choose to analyze private or age-restricted Reels.
-• Fair Monetization: Free to use with non-intrusive ads, plus an optional one-time lifetime upgrade (ClipMemo Pro, no subscription) to remove all ads forever.
+• No Account Required: Your recipes, collections, and grocery lists stay stored locally on your device.
+• Optional Instagram Session: Only needed if you choose to import private or age-restricted Reels.
+• Fair Monetization: 5 free recipes to try everything (excluding the sample recipe, saved recipes stay readable forever), then a one-time lifetime unlock (ReelFoody Pro, no subscription) for unlimited recipes and zero ads.
 • We never sell your personal data.
 
-Download ClipMemo today and turn saved Instagram Reels into recipes, workouts, and plans you actually use!
+Download ReelFoody today and turn saved food Reels into homemade meals you actually cook!
 
-Disclaimer: ClipMemo is an independent utility and is not affiliated with or endorsed by Instagram or Meta Platforms, Inc.
+Disclaimer: ReelFoody is an independent utility and is not affiliated with or endorsed by Instagram or Meta Platforms, Inc.
 ```
 
-### What's New v1.5.0 (358/500 characters)
+### What's New
 ```
-• New adaptive editorial design: switch between Light, Dark OLED, or System theme in Settings.
-• Hands-Free Cooking & Step Mode with screen wake-lock and automatic step timers.
-• Dynamic recipe portion scaler with smart metric unit conversion.
-• Added unified Shopping List, custom Collections, personal notes, full note editing, and Google Maps place links.
+• ClipMemo is now ReelFoody—100% focused on recipes from Instagram Reels!
+• New Modern Bistro design (warm dark charcoal & amber default, plus a matching cream light mode).
+• Brand-new Cloche & Play app icon.
+• All your favorites remain: AI recipe extraction, dynamic serving scaler, hands-free cooking mode with timers, and unified grocery list.
 ```
 
 ---
 
-## 🎨 Récapitulatif des Assets Créatifs (`docs/store_assets/`)
+## 🎨 Assets Créatifs (`docs/store_assets/`)
 
-| Asset | Fichier | Dimensions | Rôle |
-|-------|---------|------------|------|
-| Icône Play Store | `icon_512.png` | `512 × 512` px | Icône officielle alignée sur le logo Indigo/Teal v1.5.0 |
-| Feature Graphic FR | `feature_graphic_1024x500.png` | `1024 × 500` px | Bannière principale FR (sans glyphes cassés) |
-| Feature Graphic EN | `feature_graphic_en_1024x500.png` | `1024 × 500` px | Bannière principale EN |
-| Screenshots FR | `screenshots/fr/1_*.png` .. `6_*.png` | `1080 × 1920` px | 6 écrans v1.5.0 encadrés avec titres bénéfices |
-| Screenshots EN | `screenshots/en/1_*.png` .. `5_*.png` | `1080 × 1920` px | 5 écrans v1.5.0 encadrés avec titres bénéfices |
+- `icon_512.png` — Nouvelle icône Cloche de chef + Play en palette Bistro Moderne (`512×512` PNG).
+- `feature_graphic_1024x500.png` & `feature_graphic_en_1024x500.png` — À régénérer prochainement avec la marque **ReelFoody** et la palette Bistro Moderne.
+- `screenshots/` — À rafraîchir avec des captures 100 % recettes dans le nouveau thème Bistro Moderne.
