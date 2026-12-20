@@ -55,6 +55,7 @@ class InAppUpdateController(private val activity: ComponentActivity) {
     /**
      * Must be called during Activity.onCreate() before lifecycle reaches STARTED.
      */
+    @android.annotation.SuppressLint("InvalidFragmentVersionForActivityResult")
     fun initialize() {
         updateLauncher = activity.registerForActivityResult(
             ActivityResultContracts.StartIntentSenderForResult()
